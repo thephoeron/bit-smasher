@@ -6,9 +6,22 @@
 
 name: CI
 
+# Runs only when Lisp code, a system definition or the CI itself changes;
+# Run workflow (workflow_dispatch) starts a run by hand.  Tag pushes
+# always run.
 on:
   push:
+    paths:
+      - '**/*.lisp'
+      - '**/*.asd'
+      - '.github/workflows/**'
+      - '.github/ci/**'
   pull_request:
+    paths:
+      - '**/*.lisp'
+      - '**/*.asd'
+      - '.github/workflows/**'
+      - '.github/ci/**'
   workflow_dispatch:
 
 permissions:
