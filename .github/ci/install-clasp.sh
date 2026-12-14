@@ -21,9 +21,9 @@ if [ ! -x "$PREFIX/bin/clasp" ]; then
   ./koga $SYNC --build-mode=native --ldlibs=-ldl \
     --bin-path="$PREFIX/bin/" --share-path="$PREFIX/share/clasp/" \
     --lib-path="$PREFIX/lib/clasp/" --dylib-path="$PREFIX/lib/" \
-    --pkgconfig-path="$PREFIX/lib/pkgconfig/" > koga.log 2>&1 || { tail -40 koga.log; exit 1; }
-  ninja -C build > ninja.log 2>&1 || { tail -60 ninja.log; exit 1; }
-  ninja -C build install > install.log 2>&1 || { tail -40 install.log; exit 1; }
+    --pkgconfig-path="$PREFIX/lib/pkgconfig/" > koga.log 2>&1 || { tail -n 40 koga.log; exit 1; }
+  ninja -C build > ninja.log 2>&1 || { tail -n 60 ninja.log; exit 1; }
+  ninja -C build install > install.log 2>&1 || { tail -n 40 install.log; exit 1; }
 fi
 make_runner "$PREFIX/bin/clasp" --norc --non-interactive --load FILE
 note "Clasp $V (built from its GitHub release source archive, tagged 2026-06-24)"

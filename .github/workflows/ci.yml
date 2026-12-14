@@ -29,7 +29,7 @@ jobs:
         include:
           - { lisp: ecl, build: ecl-26.3.27 }
           - { lisp: clasp, build: clasp-3.0.1 }
-          - { lisp: gcl, build: gcl-latest }
+          - { lisp: gcl, build: gcl-2.7.1 }
     steps:
       - name: Check out bit-smasher
         uses: actions/checkout@v4
