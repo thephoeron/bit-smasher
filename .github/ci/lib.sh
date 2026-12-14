@@ -43,3 +43,10 @@ note () {
   echo "$1"
   echo "$1" >> "${GITHUB_STEP_SUMMARY:-/dev/null}"
 }
+
+# apt_install PACKAGE... -- install Ubuntu packages quietly, after
+# refreshing the package index (the runner image's index can be stale).
+apt_install () {
+  sudo apt-get update -qq
+  sudo apt-get install -y -qq "$@" > /dev/null
+}

@@ -5,8 +5,7 @@ source "$(dirname "$0")/lib.sh"
 V=21f
 SHA=26bdeda311945396d38d288f3705f721c161ce028200f0cfb3e49fba0a83a21f
 sudo dpkg --add-architecture i386
-sudo apt-get update -qq
-sudo apt-get install -y -qq libc6:i386 > /dev/null
+apt_install libc6:i386
 fetch "https://common-lisp.net/project/cmucl/downloads/release/$V/cmucl-$V-x86-linux.tar.xz" cmucl.tar.xz
 check_sha cmucl.tar.xz "$SHA"
 mkdir -p "$LISP_HOME/cmucl"

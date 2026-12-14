@@ -3,6 +3,6 @@
 # continues in Git without releases, so this uses Ubuntu's package, which
 # Debian builds from a recent Git snapshot.
 source "$(dirname "$0")/lib.sh"
-sudo apt-get install -y -qq clisp > /dev/null
+apt_install clisp
 make_runner clisp -norc -on-error exit FILE
 note "CLISP $(dpkg-query -W -f='${Version}' clisp) (Ubuntu 24.04 package)"

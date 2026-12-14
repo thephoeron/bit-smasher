@@ -5,7 +5,7 @@ source "$(dirname "$0")/lib.sh"
 V=2.7.1
 SHA=79d0bb65b82df81c078bc55c4cda3fe4d766d87e3bfe10fde0b2f728204e1015
 PREFIX="$LISP_HOME/gcl"
-sudo apt-get install -y -qq libgmp-dev libreadline-dev tcl-dev tk-dev > /dev/null
+apt_install libgmp-dev libreadline-dev tcl-dev tk-dev
 if [ ! -x "$PREFIX/bin/gcl" ]; then
   fetch "https://ftp.gnu.org/gnu/gcl/gcl-$V.tar.gz" gcl.tar.gz
   check_sha gcl.tar.gz "$SHA"

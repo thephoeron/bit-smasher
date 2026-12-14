@@ -7,8 +7,7 @@ source "$(dirname "$0")/lib.sh"
 V=3.0.1
 SHA=
 PREFIX="$LISP_HOME/clasp"
-sudo apt-get update -qq
-sudo apt-get install -y -qq binutils-gold clang-18 libclang-18-dev libclang-cpp18-dev llvm-18 llvm-18-dev libelf-dev libgmp-dev libunwind-dev ninja-build sbcl libexpat1-dev libfmt-dev libboost-all-dev > /dev/null
+apt_install binutils-gold clang-18 libclang-18-dev libclang-cpp18-dev llvm-18 llvm-18-dev libelf-dev libgmp-dev libunwind-dev ninja-build sbcl libexpat1-dev libfmt-dev libboost-all-dev
 if [ ! -x "$PREFIX/bin/clasp" ]; then
   gh release download "$V" -R clasp-developers/clasp -p "clasp-$V.tar.gz"
   check_sha "clasp-$V.tar.gz" "$SHA"
