@@ -1,0 +1,57 @@
+# Changelog
+
+All notable changes to BIT-SMASHER are recorded here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project
+uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+## [1.1.0] - 2026-12-14
+
+### Added
+- Hexadecimal strings of odd length now convert to octets and integers,
+  read as if they had a leading `0`: `(int<- "F")` is 15 and
+  `(hex->octets "abc")` is `#(10 188)`. In 1.0.4 these signalled an index
+  error, although `hex->bits` already accepted them.
+- `int<-`, `octets->int` and the functions built on them accept any vector
+  of `(unsigned-byte 8)`, simple or not. In 1.0.4 an adjustable octet-vector
+  signalled a `type-error` from `int<-` though `hex<-` accepted it.
+- Docstrings for `hex<-`, `octets<-`, `int<-` and `bits<-`.
+
+### Fixed
+- A character that is not a hexadecimal digit now signals a `type-error`
+  from every hex-string conversion, at any `safety`. In 1.0.4 the check
+  rested on a type declaration under `(safety 0)`: on ECL 21.2.1
+  `(int<- "zz")` returned 115, `(int<- "0x1F")` returned 16671, and
+  `(bits<- "g")` read past the end of an internal table and crashed the
+  image; SBCL 2.6.11 read past it too for some non-ASCII characters.
+- `bits->int` (and `int<-` of a bit-vector) now reads the bits in one pass.
+  The 1.0.4 version summed one shifted bignum per bit. Results are unchanged.
+- The type declaration in `hex->bits` now sits on the function's own
+  parameter. ECL warned four times about a declaration for an unbound
+  variable; it now compiles without warnings, as SBCL does.
+
+### Changed
+- The `bit-smasher` package no longer uses `cl-user`, and no longer
+  shadowing-imports `null` from it; it uses only `cl`.
+- `bit-smasher.asd` and `bit-smasher-test.asd` no longer define packages of
+  their own.
+- The test suite moved from Prove to
+  [cl-falsify](https://github.com/thephoeron/cl-falsify): 30 tests, about
+  2,700 trials, covering every check of the Prove suite (but its
+  arithmetic sanity checks) plus round trips against `parse-integer`,
+  `format` and `ash` over drawn integers of up to 256 bits.
+  `(asdf:test-system :bit-smasher)` runs it.
+
+### Known issues
+- `bit-quotient` (`bit/`) returns as its second value a bit-vector of 1 when
+  the division is inexact, not the remainder: `(bit/ 7 4)` gives `#*00000001`
+  and `#*00000001`. Left as it is; a test for the remainder is pending.
+- `bits->hex` returns uppercase hex with no padding (`"F"`), while
+  `int->hex` returns lowercase hex padded to whole octets (`"0f"`).
+- A bit-vector of zeros converts to no octets, so its `byte-length` is 0,
+  where the integer 0 gives `#(0)` and 1.
+
+## [1.0.4] - 2022-07-08
+
+Last release before this changelog was started.
