@@ -2,7 +2,7 @@
 
 ;;;; Load BIT-SMASHER from this checkout through Quicklisp and run its
 ;;;; cl-falsify suite.  Print BIT-SMASHER-TESTS-PASSED and exit 0 only when
-;;;; it passes; exit 1 on any failure, compile warnings included.  The
+;;;; it passes; exit 1 on any test failure or error.  The
 ;;;; workflow looks for the line as well as the exit code, because on ECL
 ;;;; an internal error can end the run with exit code 0.
 

@@ -29,7 +29,6 @@ jobs:
         include:
           - { lisp: ecl, build: ecl-26.3.27 }
           - { lisp: clasp, build: clasp-3.0.1 }
-          - { lisp: gcl, build: gcl-2.7.1 }
     steps:
       - name: Check out bit-smasher
         uses: actions/checkout@v4
@@ -42,7 +41,7 @@ jobs:
           repository: thephoeron/cl-falsify
           path: cl-falsify
 
-      # ECL, Clasp and GCL are built from source; keep each build between
+      # ECL and Clasp are built from source; keep each build between
       # runs.  The save step runs right after the install, so a build is
       # kept even when that Lisp's tests fail.
       - name: Restore the ${{ matrix.lisp }} build

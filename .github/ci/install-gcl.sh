@@ -1,17 +1,8 @@
 #!/bin/bash
-# GCL: built from its newest source release on ftp.gnu.org.  The build
-# is cached between runs.
+# GCL: Ubuntu's gcl27 package (GCL 2.7.0).  GCL's newest release, 2.7.1,
+# has no Linux binary, and building it from source here did not finish.
 source "$(dirname "$0")/lib.sh"
-V=2.7.1
-SHA=79d0bb65b82df81c078bc55c4cda3fe4d766d87e3bfe10fde0b2f728204e1015
-PREFIX="$LISP_HOME/gcl"
-apt_install libgmp-dev libreadline-dev tcl-dev tk-dev
-if [ ! -x "$PREFIX/bin/gcl" ]; then
-  fetch "https://ftp.gnu.org/gnu/gcl/gcl-$V.tar.gz" gcl.tar.gz
-  check_sha gcl.tar.gz "$SHA"
-  tar xzf gcl.tar.gz
-  (cd "gcl-$V" && ./configure --prefix="$PREFIX" > configure.log 2>&1 && make > make.log 2>&1 && make install > install.log 2>&1) || {
-    for f in "gcl-$V"/*.log; do echo "== $f"; tail -n 40 "$f"; done; exit 1; }
-fi
-make_runner env GCL_ANSI=t "$PREFIX/bin/gcl" -batch -load FILE -eval '(si::bye 1)'
-note "GCL $V (built from the ftp.gnu.org source release, released 2025-04-11)"
+apt_install gcl27
+GCL=$(command -v gcl27 || command -v gcl)
+make_runner env GCL_ANSI=t "$GCL" -batch -load FILE -eval '(si::bye 1)'
+note "GCL $(dpkg-query -W -f='${Version}' gcl27) (Ubuntu 24.04 gcl27 package)"

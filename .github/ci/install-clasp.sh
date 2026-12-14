@@ -5,7 +5,7 @@
 # runs.
 source "$(dirname "$0")/lib.sh"
 V=3.0.1
-SHA=
+SHA=ec7ac4f34a89d899388dc0ce721a9177c8252cc2b3ef501ff5fc0a6fe623b3ee
 PREFIX="$LISP_HOME/clasp"
 apt_install binutils-gold clang-18 libclang-18-dev libclang-cpp18-dev llvm-18 llvm-18-dev libelf-dev libgmp-dev libunwind-dev ninja-build sbcl libexpat1-dev libfmt-dev libboost-all-dev
 if [ ! -x "$PREFIX/bin/clasp" ]; then
