@@ -32,12 +32,17 @@ the primary value, and the number of bits as the secondary value."
          (prod (apply #'* intlist)))
     (bits<- (abs (ceiling prod)))))
 
-(defun bit-quotient (&rest rest)
-  "Division for bit-vectors.  Return results QUOTIENT and REMAINDER forced to absolute ceiling values."
-  (let* ((intlist (loop for i in rest collect (int<- i))))
+(defun bit-quotient (number &rest more)
+  "Division for bit-vectors.  Return the QUOTIENT and REMAINDER of FLOOR,
+each forced to its absolute value: NUMBER is divided by the product of
+MORE, and with no MORE it is read as (/ NUMBER), so the dividend is 1."
+  (let ((dividend (int<- number))
+        (divisors (loop for i in more collect (int<- i))))
     (multiple-value-bind (quotient remainder)
-        (floor (apply #'/ intlist))
-      (values (bits<- (abs (ceiling quotient))) (bits<- (abs (ceiling remainder)))))))
+        (if divisors
+            (floor dividend (reduce #'* divisors))
+            (floor 1 dividend))
+      (values (bits<- (abs quotient)) (bits<- (abs remainder))))))
 
 (defun bit-floor (&rest rest)
   "Floor division for bit-vectors.  Return result FLOOR forced to absolute ceiling value."

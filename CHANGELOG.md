@@ -27,6 +27,13 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   image; SBCL 2.6.11 read past it too for some non-ASCII characters.
 - `bits->int` (and `int<-` of a bit-vector) now reads the bits in one pass.
   The 1.0.4 version summed one shifted bignum per bit. Results are unchanged.
+- `bit-quotient` (`bit/`) now returns the remainder of the division as its
+  second value. In 1.0.4 that value was 1 for any inexact division, so
+  `(bit/ 7 4)` gave `#*00000001` twice; it now gives `#*00000001` and
+  `#*00000011`. The quotient is unchanged. This corrects wrong behaviour;
+  code that relied on the old second value as a "was it exact" flag should
+  test the remainder for zero instead. With no arguments `bit/` signals a
+  `program-error` when called, as `/` does, rather than from its body.
 - The type declaration in `hex->bits` now sits on the function's own
   parameter. ECL warned four times about a declaration for an unbound
   variable; it now compiles without warnings, as SBCL does.
@@ -37,16 +44,13 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `bit-smasher.asd` and `bit-smasher-test.asd` no longer define packages of
   their own.
 - The test suite moved from Prove to
-  [cl-falsify](https://github.com/thephoeron/cl-falsify): 30 tests, about
-  2,700 trials, covering every check of the Prove suite (but its
-  arithmetic sanity checks) plus round trips against `parse-integer`,
+  [cl-falsify](https://github.com/thephoeron/cl-falsify): 31 tests, about
+  3,000 trials, covering every check of the Prove suite (but its
+  arithmetic sanity checks) plus round trips against `parse-integer`, `floor`,
   `format` and `ash` over drawn integers of up to 256 bits.
   `(asdf:test-system :bit-smasher)` runs it.
 
 ### Known issues
-- `bit-quotient` (`bit/`) returns as its second value a bit-vector of 1 when
-  the division is inexact, not the remainder: `(bit/ 7 4)` gives `#*00000001`
-  and `#*00000001`. Left as it is; a test for the remainder is pending.
 - `bits->hex` returns uppercase hex with no padding (`"F"`), while
   `int->hex` returns lowercase hex padded to whole octets (`"0f"`).
 - A bit-vector of zeros converts to no octets, so its `byte-length` is 0,

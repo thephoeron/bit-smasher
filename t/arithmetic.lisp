@@ -41,12 +41,22 @@
       (expect-equal (ceiling a b) (int<- (bit-ceiling a b)))
       (expect-equal (floor a b) (int<- (bit-quotient a b))))))
 
-(deftest bit-quotient-remainder
-    (:suite arithmetic :trials 100
-     :pending "In 1.0.4 the second value is 1 when the division is inexact, not the remainder; whether to change it (a breaking change) is the maintainer's call"
-     :claim "BIT-QUOTIENT's second value is the remainder, as FLOOR's is")
-  (with-factors ((a (integers 0 10000)) (b (integers 1 100)))
-    (expect-equal (mod a b) (int<- (nth-value 1 (bit-quotient a b))))))
+(deftest bit-quotient-remainder (:suite arithmetic :trials 300
+                                 :claim "BIT-QUOTIENT's two values are FLOOR's quotient and remainder")
+  ;; In 1.0.4 the second value was 1 for any inexact division, not the remainder.
+  (with-factors ((a (sized-naturals)) (b (integers 1 100000)))
+    (multiple-value-bind (q r) (floor a b)
+      (expect-values (list (bits<- q) (bits<- r)) (bit-quotient a b))
+      (expect-equal r (int<- (nth-value 1 (bit/ (bits<- a) (hex<- b))))))))
+
+(deftest bit-quotient-known-answers (:suite arithmetic :claim "BIT/ gives the quotient and remainder by hand")
+  (expect-values (list #*00000001 #*00000011) (bit/ 7 4))
+  (expect-values (list #*00000010 #*00000001) (bit/ 9 4))
+  (expect-values (list #*00000010 #*00000000) (bit/ 8 4))
+  (expect-values (list #*00000100 #*00000000) (bit/ #*1000 #*0010))
+  (expect-values (list #*00001000 #*00000100) (bit/ 100 3 4) :description "100 divided by 3 x 4")
+  (expect-values (list #*00000000 #*00000001) (bit/ 4) :description "(/ 4): 1 divided by 4")
+  (expect-signals division-by-zero (bit/ 7 0)))
 
 (deftest shifts-match-ash (:suite arithmetic :trials 300
                            :claim "LSHIFT and RSHIFT are ASH, by any count, on every kind of input")
