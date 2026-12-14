@@ -11,10 +11,23 @@ Documentation available at: https://thephoeron.common-lisp.dev/bit-smasher/
 
 ### Supported Platforms
 
-Release 1.1.0 *compiles without warning* and passes all tests on:
+Release 1.1.0 passes all 31 of its tests in continuous integration
+(GitHub Actions, Ubuntu 24.04, x86-64, checked on 2026-12-14) on:
 
-- SBCL 2.6.11 (x86-64 Linux)
-- ECL 21.2.1 (x86-64 Linux)
+- SBCL 2.6.11 (binary release from sbcl.org)
+- Clozure CL 1.14 (linuxx8664)
+- ECL 26.3.27 (built from its release source)
+- ABCL 1.9.2 (on OpenJDK 17.0.21.1)
+- Clasp 3.0.1 (built from its release source)
+- CLISP 2.49.93+ (Ubuntu's package, `1:2.49.20210628.gitde01f0f-3.1build3`,
+  built from a Git snapshot; CLISP's last release, 2.49, is from 2010)
+- CMUCL 21f (32-bit x86 binary release)
+
+Only SBCL's result decides whether a CI run passes; each of the others shows
+its own pass or fail. GCL is not tested, because Quicklisp does not support it.
+
+Locally, 1.1.0 also *compiles without warning* and passes all tests on SBCL
+2.6.11 and ECL 21.2.1 (x86-64 Linux).
 
 Release 1.0.4 was also reported to pass on 64-bit Clozure CL 1.12.1,
 CLISP 2.49.92, ABCL 1.9.0 and Allegro CL 10.1, and to compile with warnings
@@ -119,6 +132,9 @@ it where ASDF can find it:
 ```lisp
 (asdf:test-system :bit-smasher)
 ```
+
+GitHub Actions runs them on seven implementations for every push and pull
+request; see [.github/workflows/ci.yml](./.github/workflows/ci.yml).
 
 ### License
 

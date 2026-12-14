@@ -50,10 +50,15 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   `format` and `ash` over drawn integers of up to 256 bits.
   `(asdf:test-system :bit-smasher)` runs it.
 - Continuous integration moved to GitHub Actions: `.github/workflows/ci.yml`
-  runs the test suite on SBCL and ECL (Ubuntu 24.04 packages) for every push
-  and pull request, loading the dependencies through Quicklisp and
-  cl-falsify from its GitHub repository. The dead `.travis.yml` and
-  `circle.yml`, which still ran Prove, are removed.
+  runs the test suite for every push and pull request in one job per
+  implementation: SBCL 2.6.11 (the sbcl.org binary, checked against its
+  signed checksum list), Clozure CL 1.14, ECL 26.3.27 and Clasp 3.0.1 (built
+  from their release sources and cached), ABCL 1.9.2, CLISP (Ubuntu's
+  package) and CMUCL 21f. Only SBCL's job decides whether a run passes; the
+  others show their own results. Release downloads are checked against
+  pinned SHA-256 hashes, dependencies come through Quicklisp, and cl-falsify
+  from its GitHub repository. The dead `.travis.yml` and `circle.yml`, which
+  still ran Prove, are removed.
 
 ### Known issues
 - `bits->hex` returns uppercase hex with no padding (`"F"`), while
