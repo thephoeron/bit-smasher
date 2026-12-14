@@ -1,0 +1,60 @@
+;;;; t/hardening.lisp
+
+;;;; Copyright (c) 2014--2026, "the Phoeron" Colin J.E. Lupton <thephoeron@protonmail.com>
+;;;; See LICENSE for additional information.
+
+(in-package :bit-smasher-test)
+
+;;; Each test here was falsified by 1.0.4 on SBCL 2.6.11 or ECL 21.2.1.
+
+(deftest bad-hex-digits-rejected
+    (:suite hardening :trials 200
+     :claim "A hex string with a character that is not a hex digit signals TYPE-ERROR, wherever it stands")
+  ;; 1.0.4 on ECL returned garbage ("zz" => 115) or crashed the image (BITS<- "g").
+  (with-factors ((prefix (string-of :alphabet +hex-digits+ :max-length 6))
+                 (bad (string-of :alphabet +not-hex-digits+ :min-length 1 :max-length 1))
+                 (suffix (string-of :alphabet +hex-digits+ :max-length 6)))
+    (let ((hex (concatenate 'string prefix bad suffix)))
+      (expect-signals type-error (hex->bits hex))
+      (expect-signals type-error (hex->octets hex))
+      (expect-signals type-error (hex->int hex))
+      (expect-signals type-error (bits<- hex))
+      (expect-signals type-error (octets<- hex))
+      (expect-signals type-error (int<- hex)))))
+
+(deftest odd-length-hex (:suite hardening :claim "A hex string of odd length reads as if it had a leading 0")
+  ;; 1.0.4 signalled an index error for HEX->OCTETS, HEX->INT and INT<- of these.
+  (expect-equal 15 (int<- "F"))
+  (expect-equal #xabc (hex->int "abc"))
+  (expect-equal (octets 10 188) (hex->octets "abc") :test #'equalp)
+  (expect-equal (octets<- "0abc") (octets<- "abc") :test #'equalp)
+  (expect-equal #*101010111100 (bits<- "abc") :description "unchanged: four bits per digit")
+  (expect-equal 0 (int<- ""))
+  (expect-equal (octets) (octets<- "") :test #'equalp))
+
+(deftest non-simple-octets (:suite hardening :claim "Adjustable octet-vectors convert like simple ones")
+  ;; 1.0.4 signalled TYPE-ERROR for INT<- of an adjustable octet-vector.
+  (let ((o (adjustable-octets 1 2)))
+    (expect-equal #x0102 (int<- o))
+    (expect-equal #x0102 (octets->int o))
+    (expect-equal "0102" (hex<- o))
+    (expect-equal #*0000000100000010 (bits<- o))
+    (expect-equal 2 (byte-length o))
+    (expect-equal 9 (min-bit-length o))))
+
+(deftest non-simple-strings (:suite hardening :claim "Adjustable hex strings convert like simple ones")
+  (expect-equal 255 (int<- (adjustable-string "0ff")))
+  (expect-equal #*000011111111 (bits<- (adjustable-string "0ff")))
+  (expect-equal (octets 0 255) (octets<- (adjustable-string "00ff")) :test #'equalp))
+
+(deftest bit-map-not-shared (:suite hardening
+                             :claim "Changing a bit-vector that HEX->BITS returned leaves later results alone")
+  (let ((first (hex->bits "f")))
+    (fill first 0)
+    (expect-equal #*1111 (hex->bits "f"))
+    (expect-equal #*1111 (bits<- "f"))))
+
+(deftest non-simple-bit-vectors (:suite hardening :claim "Adjustable bit-vectors convert like simple ones")
+  (let ((bv (make-array 4 :element-type 'bit :initial-contents '(1 0 1 1) :adjustable t)))
+    (expect-equal 11 (int<- bv))
+    (expect-equal (octets 11) (octets<- bv) :test #'equalp)))

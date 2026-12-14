@@ -1,19 +1,18 @@
 ;;;; arithmetic.lisp
 
-;;;; Copyright (c) 2014--2015, "the Phoeron" Colin J.E. Lupton <//thephoeron.com>
+;;;; Copyright (c) 2014--2026, "the Phoeron" Colin J.E. Lupton <thephoeron@protonmail.com>
 ;;;; See LICENSE for additional information.
 
 (in-package :bit-smasher)
 
-;; from comp.lang.lisp
 (defun bit-vector-integer-value-and-place (bit-vector)
-  "Returns the bits of BIT-VECTOR as an integer as the primary value, number of bits as the secondary value.
-SLOW!! Consult Hackers-Delight"
-  (let ((place -1))
-    (values (reduce #'+ bit-vector
-                    :key (lambda (digit) (ash digit (incf place)))
-                    :from-end t)
-            (incf place))))
+  "Return the bits of BIT-VECTOR, most significant first, as an integer as
+the primary value, and the number of bits as the secondary value."
+  (declare (type bit-vector bit-vector))
+  (let ((value 0))
+    (loop for bit across bit-vector
+          do (setf value (logior (ash value 1) bit)))
+    (values value (length bit-vector))))
 
 (defun bit-sum (&rest rest)
   "Addition for bit-vectors.  Return result SUM forced to absolute ceiling value."
@@ -33,12 +32,17 @@ SLOW!! Consult Hackers-Delight"
          (prod (apply #'* intlist)))
     (bits<- (abs (ceiling prod)))))
 
-(defun bit-quotient (&rest rest)
-  "Division for bit-vectors.  Return results QUOTIENT and REMAINDER forced to absolute ceiling values."
-  (let* ((intlist (loop for i in rest collect (int<- i))))
+(defun bit-quotient (number &rest more)
+  "Division for bit-vectors.  Return the QUOTIENT and REMAINDER of FLOOR,
+each forced to its absolute value: NUMBER is divided by the product of
+MORE, and with no MORE it is read as (/ NUMBER), so the dividend is 1."
+  (let ((dividend (int<- number))
+        (divisors (loop for i in more collect (int<- i))))
     (multiple-value-bind (quotient remainder)
-        (floor (apply #'/ intlist))
-      (values (bits<- (abs (ceiling quotient))) (bits<- (abs (ceiling remainder)))))))
+        (if divisors
+            (floor dividend (reduce #'* divisors))
+            (floor 1 dividend))
+      (values (bits<- (abs quotient)) (bits<- (abs remainder))))))
 
 (defun bit-floor (&rest rest)
   "Floor division for bit-vectors.  Return result FLOOR forced to absolute ceiling value."

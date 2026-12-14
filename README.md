@@ -11,27 +11,28 @@ Documentation available at: https://thephoeron.common-lisp.dev/bit-smasher/
 
 ### Supported Platforms
 
-The current release of BIT-SMASHER *compiles without warning* and passes all
-tests on 64-bit versions of the following Lisp implementations:
+Release 1.1.0 passes all 31 of its tests in continuous integration
+(GitHub Actions, Ubuntu 24.04, x86-64, checked on 2026-12-14) on:
 
-- SBCL 2.2.5
-- Clozure CL 1.12.1
-- CLISP 2.49.92
-- ABCL 1.9.0
-- Allegro CL 10.1
+- SBCL 2.6.11 (binary release from sbcl.org)
+- Clozure CL 1.14 (linuxx8664)
+- ECL 26.3.27 (built from its release source)
+- ABCL 1.9.2 (on OpenJDK 17.0.21.1)
+- Clasp 3.0.1 (built from its release source)
+- CLISP 2.49.93+ (Ubuntu's package, `1:2.49.20210628.gitde01f0f-3.1build3`,
+  built from a Git snapshot; CLISP's last release, 2.49, is from 2010)
+- CMUCL 21f (32-bit x86 binary release)
 
-It *compiles with warnings* on:
+Only SBCL's result decides whether a CI run passes; each of the others shows
+its own pass or fail. GCL is not tested, because Quicklisp does not support it.
 
-- LispWorks 8.0.1
+Locally, 1.1.0 also *compiles without warning* and passes all tests on SBCL
+2.6.11 and ECL 21.2.1 (x86-64 Linux).
 
-It *compiles with style-warnings* on:
-
-- ECL 21.2.1
-
-It *does not build* on:
-
-- CLASP CL 1.0.0 (clasp-boehmprecise-1.0.0-316-gf3b9992a5)
-- CMUCL 21d
+Release 1.0.4 was also reported to pass on 64-bit Clozure CL 1.12.1,
+CLISP 2.49.92, ABCL 1.9.0 and Allegro CL 10.1, and to compile with warnings
+on LispWorks 8.0.1; these have not been rechecked for 1.1.0. It did not
+build on CLASP CL 1.0.0 or CMUCL 21d.
 
 ### Usage Notes and Limitations
 
@@ -50,8 +51,13 @@ please refer to:
 BIT-SMASHER only handles the set of non-negative integers.  As such, arithmetic
 on bit-vectors may not always produce the results you expect&mdash;return values
 of all arithmetic functions are given as the bit-vector of the absolute ceiling
-value. Manual conversion of negative integers, floats, fractions, or complex
-numbers will trigger an error.
+value. Converting a float, fraction or complex number signals a `type-error`.
+Negative integers are not supported: they are not rejected, but what they
+convert to is not specified (today, the low octets of their two's complement).
+
+Hexadecimal strings may be of any length and either case. A string of odd
+length reads as if it had a leading `0`, and any character that is not a
+hexadecimal digit signals a `type-error`.
 
 ### Examples
 
@@ -80,7 +86,7 @@ Bit-vectors are returned zero-padded to the next full byte.
 
 Arithmetic on bit-vectors can be achieved through the functions `bit-sum`,
 `bit-difference`, `bit-product`, `bit-quotient`, `bit-floor`, `bit-ceiling`,
-`lshift`, and `rshift`.  There are also the shorthand macros, `bit+`, `bit-`,
+`lshift`, and `rshift`.  There are also the shorthand functions, `bit+`, `bit-`,
 `bit*`, `bit/`, `<<`, and `>>`.  As stated above, the bit-vector arithmetic
 functions return the absolute ceiling value of the operation.  So,
 
@@ -118,8 +124,20 @@ word-length is expected.
 (twos-complement-p 255) => T
 ```
 
+### Running the Tests
+
+The tests use [cl-falsify](https://github.com/thephoeron/cl-falsify). With
+it where ASDF can find it:
+
+```lisp
+(asdf:test-system :bit-smasher)
+```
+
+GitHub Actions runs them on seven implementations for every push and pull
+request; see [.github/workflows/ci.yml](./.github/workflows/ci.yml).
+
 ### License
 
-Copyright &copy; 2014&ndash;2022, "the Phoeron" Colin J.E. Lupton and the
+Copyright &copy; 2014&ndash;2026, "the Phoeron" Colin J.E. Lupton and the
 Contributors. This project is released under the MIT License; please see
 [bit-smasher/LICENSE](./LICENSE) for more information.
