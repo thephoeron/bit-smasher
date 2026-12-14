@@ -1,4 +1,4 @@
-;;;; .github/run-tests.lisp
+;;;; .github/ci/run-tests.lisp
 
 ;;;; Load BIT-SMASHER from this checkout through Quicklisp and run its
 ;;;; cl-falsify suite.  Print BIT-SMASHER-TESTS-PASSED and exit 0 only when
@@ -7,6 +7,9 @@
 ;;;; an internal error can end the run with exit code 0.
 
 (load (merge-pathnames "quicklisp/setup.lisp" (user-homedir-pathname)))
+
+(format t "~&IMPLEMENTATION: ~A ~A~%"
+        (lisp-implementation-type) (lisp-implementation-version))
 
 (push (uiop:getcwd) asdf:*central-registry*)
 
