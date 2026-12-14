@@ -58,7 +58,8 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   others show their own results. Release downloads are checked against
   pinned SHA-256 hashes, dependencies come through Quicklisp, and cl-falsify
   from its GitHub repository. The dead `.travis.yml` and `circle.yml`, which
-  still ran Prove, are removed.
+  still ran Prove, are removed. CI runs only when a `.lisp` or `.asd` file
+  or the CI itself changes, or when started by hand.
 
 ### Known issues
 - `bits->hex` returns uppercase hex with no padding (`"F"`), while
