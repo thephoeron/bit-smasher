@@ -1,6 +1,6 @@
 ;;;; core.lisp
 
-;;;; Copyright (c) 2014--2015, "the Phoeron" Colin J.E. Lupton <//thephoeron.com>
+;;;; Copyright (c) 2014--2026, "the Phoeron" Colin J.E. Lupton <thephoeron@protonmail.com>
 ;;;; See LICENSE for additional information.
 
 (in-package :bit-smasher)
@@ -28,25 +28,36 @@
            #\a #\b #\c #\d #\e #\f
            #\A #\B #\C #\D #\E #\F))
 
-(declaim (ftype (function (hex-char) (integer 0 16)) hexchar->int)
+(declaim (ftype (function (t) nil) invalid-hex-char))
+(defun invalid-hex-char (datum)
+  "Signal a TYPE-ERROR for DATUM, which is not a hexadecimal digit character."
+  (error 'type-error :datum datum :expected-type 'hex-char))
+
+(declaim (ftype (function (t) (integer 0 15)) hexchar->int)
          (inline hexchar->int))
 (defun hexchar->int (char)
-  "Return the bit vector associated with a hex-value character CHAR from *bit-map*."
-  (declare (optimize (speed 2) (safety 0)))
-  (cond ((char<= #\0 char #\9) (- (char-code char) #.(char-code #\0)))
-        ((char<= #\a char #\f) (- (char-code char) #.(- (char-code #\a) 10)))
-        (t                     (- (char-code char) #.(- (char-code #\A) 10))
-         ;; always return these results
-         #+nil (char<= #\A char #\F))))
+  "Return the value, 0 to 15, of the hexadecimal digit CHAR.
+Signal a TYPE-ERROR when CHAR is not one of 0-9, a-f or A-F.
 
-(declaim (ftype (function (hex-char) (simple-bit-vector 4)) hex-to-bit-lookup/unsafe))
+The check is explicit, not left to a type declaration, so that it holds
+whatever the caller's SAFETY: callers index *BIT-MAP* and build octets
+with the result, and an unchecked character read past the end of
+*BIT-MAP* on implementations that honour (SAFETY 0)."
+  (if (characterp char)
+      (cond ((char<= #\0 char #\9) (- (char-code char) #.(char-code #\0)))
+            ((char<= #\a char #\f) (- (char-code char) #.(- (char-code #\a) 10)))
+            ((char<= #\A char #\F) (- (char-code char) #.(- (char-code #\A) 10)))
+            (t (invalid-hex-char char)))
+      (invalid-hex-char char)))
+
+(declaim (ftype (function (t) (simple-bit-vector 4)) hex-to-bit-lookup/unsafe))
 (defun hex-to-bit-lookup/unsafe (char)
-  "Return the bit vector associated with a hex-value character CHAR from *bit-map*."
-  (declare (optimize (speed 2) (safety 0)))
+  "Return the bit vector for the hexadecimal digit CHAR from *BIT-MAP* itself,
+not a copy: callers must not modify it."
+  (declare (optimize (speed 2)))
   (aref *bit-map* (hexchar->int char)))
 
 (defun hex-to-bit-lookup (char)
-  "Return the bit vector associated with a hex-value character CHAR from *bit-map*."
-  (declare (optimize (speed 2) (safety 0)))
+  "Return a fresh bit vector for the hexadecimal digit CHAR."
+  (declare (optimize (speed 2)))
   (copy-seq (hex-to-bit-lookup/unsafe char)))
-

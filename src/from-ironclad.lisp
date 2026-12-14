@@ -1,3 +1,9 @@
+;;;; from-ironclad.lisp
+
+;;;; Adapted from the hex and octet utilities of Ironclad, by Nathan Froyd.
+;;;; Copyright (c) 2014--2026, "the Phoeron" Colin J.E. Lupton <thephoeron@protonmail.com>
+;;;; See LICENSE for additional information.
+
 (in-package :bit-smasher)
 
 (declaim (inline hex-string-to-byte-array
@@ -7,27 +13,28 @@
 
 ;; since these functions are inlined, optimization settings follows the one in the inlined context
 
-
-(defun hex-string-to-byte-array (string &aux (start 0) (end (length string)))
-  "Parses a substring of STRING delimited by START and END of
-hexadecimal digits into a byte array."
+(defun hex-string-to-byte-array (string)
+  "Parse STRING, hexadecimal digits, into a fresh octet vector, most
+significant octet first.  A string of odd length is read as if it had a
+leading 0, so \"abc\" gives #(10 188), the same number as \"0abc\".
+Signal a TYPE-ERROR for any character that is not a hexadecimal digit."
   (declare (type string string))
-  (let* ((length
-          (ash (- end start) -1)
-           #+nil (/ (- end start) 2))
+  (let* ((end (length string))
+         (odd (logand end 1))
+         (length (ash (+ end odd) -1))
          (key (make-array length :element-type '(unsigned-byte 8))))
-    (declare (type (simple-array (unsigned-byte 8)) key))
-    (loop for i from 0
-          for j from start below end by 2
+    (declare (type (simple-array (unsigned-byte 8) (*)) key))
+    (when (= odd 1)
+      (setf (aref key 0) (hexchar->int (char string 0))))
+    (loop for i from odd below length
+          for j from odd by 2
           do (setf (aref key i)
                    (+ (* (hexchar->int (char string j)) 16)
-                      (hexchar->int (char string (1+ j)))))
-          finally (return key))))
+                      (hexchar->int (char string (1+ j))))))
+    key))
 
 (defun byte-array-to-hex-string (vector)
-  "Return a string containing the hexadecimal representation of the
-subsequence of VECTOR between START and END.  ELEMENT-TYPE controls
-the element-type of the returned string."
+  "Return a lowercase string of two hexadecimal digits for each octet of VECTOR."
   (declare (type (vector (unsigned-byte 8)) vector))
   (let* ((length (length vector))
          (hexdigits #.(coerce "0123456789abcdef" 'simple-base-string)))
@@ -42,17 +49,21 @@ the element-type of the returned string."
                   (aref hexdigits (ldb (byte 4 0) byte))))
        finally (return string))))
 
-(defun octets-to-integer (octet-vec &aux (end (length octet-vec)))
-  (declare (type (simple-array (unsigned-byte 8)) octet-vec))
-  (do ((j 0 (1+ j))
-       (sum 0))
-      ((>= j end) sum)
-    (setf sum (+ (aref octet-vec j) (ash sum 8)))))
+(defun octets-to-integer (octet-vec)
+  "Return the integer whose big-endian octets are OCTET-VEC, which may be
+any vector of (UNSIGNED-BYTE 8), simple or not."
+  (declare (type (vector (unsigned-byte 8)) octet-vec))
+  (let ((sum 0))
+    (loop for octet across octet-vec
+          do (setf sum (logior (ash sum 8) octet)))
+    sum))
 
 (defun integer-to-octets (bignum &aux (n-bits (integer-length bignum)))
+  "Return the big-endian octets of the integer BIGNUM, as few as hold it:
+#() for 0.  A negative BIGNUM gives the low octets of its two's complement."
   (let* ((n-bytes (ceiling n-bits 8))
          (octet-vec (make-array n-bytes :element-type '(unsigned-byte 8))))
-    (declare (type (simple-array (unsigned-byte 8)) octet-vec))
+    (declare (type (simple-array (unsigned-byte 8) (*)) octet-vec))
     (loop for i from (1- n-bytes) downto 0
           for index from 0
           do (setf (aref octet-vec index) (ldb (byte 8 (* i 8)) bignum))

@@ -1,6 +1,6 @@
 ;;;; conversion.lisp
 
-;;;; Copyright (c) 2014--2015, "the Phoeron" Colin J.E. Lupton <//thephoeron.com>
+;;;; Copyright (c) 2014--2026, "the Phoeron" Colin J.E. Lupton <thephoeron@protonmail.com>
 ;;;; See LICENSE for additional information.
 
 (in-package :bit-smasher)
@@ -18,10 +18,10 @@
                  bits->octets))
 
 (defun hex->bits (x)
-  "Return the bit-vector for hexadecimal string X."
+  "Return the bit-vector for hexadecimal string X, four bits per digit."
+  (declare (type string x))
   (let ((result (make-array (* 4 (length x)) :element-type 'bit)))
-    (declare (type (simple-array bit) result)
-             (type string x))
+    (declare (type simple-bit-vector result))
     (loop for c across x
           for i from 0 by 4
           for bv = (hex-to-bit-lookup/unsafe c)
@@ -78,6 +78,8 @@
 ;;;; generalized
 
 (defun hex<- (data)
+  "Return the hexadecimal string for DATA: a non-negative integer, bit-vector,
+octet-vector or hexadecimal string (returned as it is)."
   (etypecase data
     ((integer 0 0) "00")
     (integer    (int->hex data))
@@ -89,6 +91,8 @@
      data)))
 
 (defun octets<- (data)
+  "Return the octet-vector for DATA: a non-negative integer, bit-vector,
+octet-vector (returned as it is) or hexadecimal string."
   (etypecase data
     ((integer 0 0)
      (hex->octets "00"))
@@ -103,6 +107,8 @@
      (hex->octets data))))
 
 (defun int<- (data)
+  "Return the integer value of DATA: an integer (returned as it is),
+bit-vector, octet-vector or hexadecimal string."
   (etypecase data
     (integer
      data)
@@ -115,6 +121,8 @@
      (hex->int data))))
 
 (defun bits<- (data)
+  "Return the bit-vector for DATA: a non-negative integer, bit-vector
+(returned as it is), octet-vector or hexadecimal string."
   (etypecase data
     ((integer 0 0)
      (hex->bits "00"))
