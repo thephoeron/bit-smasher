@@ -11,7 +11,7 @@ mkdir -p "$LISP_HOME"
 
 # fetch URL FILE
 fetch () {
-  curl -fsSL --retry 3 -o "$2" "$1"
+  curl -fsSL --retry 3 --connect-timeout 30 --max-time 600 -o "$2" "$1"
 }
 
 # check_sha FILE SHA256 -- stop unless FILE has the pinned SHA-256.
@@ -47,6 +47,6 @@ note () {
 # apt_install PACKAGE... -- install Ubuntu packages quietly, after
 # refreshing the package index (the runner image's index can be stale).
 apt_install () {
-  sudo apt-get update -qq
-  sudo apt-get install -y -qq "$@" > /dev/null
+  sudo apt-get -o Acquire::Retries=3 -o Acquire::http::Timeout=60 update -qq
+  sudo apt-get -o Acquire::Retries=3 -o Acquire::http::Timeout=60 install -y -qq "$@" > /dev/null
 }
