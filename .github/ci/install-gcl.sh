@@ -5,11 +5,13 @@ source "$(dirname "$0")/lib.sh"
 V=
 SHA=
 PREFIX="$LISP_HOME/gcl"
-echo "GCL releases on ftp.gnu.org:"
-curl -fsSL https://ftp.gnu.org/gnu/gcl/ | grep -o 'gcl-[0-9.]*\.tar\.gz">[^<]*</a> *[0-9-]* [0-9:]*' | tail -5
+fetch https://ftp.gnu.org/gnu/gcl/ gcl-index.html
+echo "GCL source releases on ftp.gnu.org:"
+grep -o 'gcl-[0-9][0-9.]*[0-9]\.tar\.gz.\{0,80\}' gcl-index.html | sed 's/<[^>]*>//g' | sort -V | tail -5 || true
 if [ -z "$V" ]; then
-  V=$(curl -fsSL https://ftp.gnu.org/gnu/gcl/ | grep -o 'gcl-[0-9.]*[0-9]\.tar\.gz' | sed 's/^gcl-//; s/\.tar\.gz$//' | sort -uV | tail -1)
+  V=$(grep -o 'gcl-[0-9][0-9.]*[0-9]\.tar\.gz' gcl-index.html | sed 's/^gcl-//; s/\.tar\.gz$//' | sort -uV | tail -1)
 fi
+echo "Using GCL $V"
 sudo apt-get install -y -qq libgmp-dev libreadline-dev > /dev/null
 if [ ! -x "$PREFIX/bin/gcl" ]; then
   fetch "https://ftp.gnu.org/gnu/gcl/gcl-$V.tar.gz" gcl.tar.gz

@@ -1,20 +1,29 @@
 #!/bin/bash
-# Clasp: a Linux binary from its GitHub release, if the release has one.
+# Clasp: built from the source archive of its GitHub release (the release
+# has no binaries), with the Ubuntu packages and koga options that
+# Clasp's own CI and Debian packaging use.  The build is cached between
+# runs.
 source "$(dirname "$0")/lib.sh"
 V=3.0.1
 SHA=
-echo "Assets of Clasp $V:"
-gh release view "$V" -R clasp-developers/clasp --json assets -q '.assets[] | "\(.name) \(.size)"'
-ASSET=$(gh release view "$V" -R clasp-developers/clasp --json assets -q '.assets[].name' | grep -E 'amd64\.deb$|x86[-_]64.*linux.*\.tar\.(gz|xz|bz2|zst)$' | head -1 || true)
-if [ -z "$ASSET" ]; then
-  echo "::error::Clasp $V has no Linux binary in its GitHub release"
-  exit 1
+PREFIX="$LISP_HOME/clasp"
+sudo apt-get update -qq
+sudo apt-get install -y -qq binutils-gold clang-18 libclang-18-dev libclang-cpp18-dev llvm-18 llvm-18-dev libelf-dev libgmp-dev libunwind-dev ninja-build sbcl libexpat1-dev libfmt-dev libboost-all-dev > /dev/null
+if [ ! -x "$PREFIX/bin/clasp" ]; then
+  gh release download "$V" -R clasp-developers/clasp -p "clasp-$V.tar.gz"
+  check_sha "clasp-$V.tar.gz" "$SHA"
+  mkdir clasp-src
+  tar xzf "clasp-$V.tar.gz" -C clasp-src
+  SRC=clasp-src
+  if [ ! -e "$SRC/koga" ]; then SRC=$(dirname "$(find clasp-src -maxdepth 2 -name koga | head -1)"); fi
+  cd "$SRC"
+  SYNC=; [ -d dependencies ] && SYNC=--skip-sync
+  ./koga $SYNC --build-mode=native --ldlibs=-ldl \
+    --bin-path="$PREFIX/bin/" --share-path="$PREFIX/share/clasp/" \
+    --lib-path="$PREFIX/lib/clasp/" --dylib-path="$PREFIX/lib/" \
+    --pkgconfig-path="$PREFIX/lib/pkgconfig/" > koga.log 2>&1 || { tail -40 koga.log; exit 1; }
+  ninja -C build > ninja.log 2>&1 || { tail -60 ninja.log; exit 1; }
+  ninja -C build install > install.log 2>&1 || { tail -40 install.log; exit 1; }
 fi
-gh release download "$V" -R clasp-developers/clasp -p "$ASSET"
-check_sha "$ASSET" "$SHA"
-case "$ASSET" in
-  *.deb) sudo apt-get install -y -qq "./$ASSET" > /dev/null; CLASP=$(command -v clasp) ;;
-  *) mkdir -p "$LISP_HOME/clasp" && tar xf "$ASSET" -C "$LISP_HOME/clasp" --strip-components=1; CLASP="$LISP_HOME/clasp/bin/clasp" ;;
-esac
-make_runner "$CLASP" --norc --non-interactive --load FILE
-note "Clasp $V (GitHub release $ASSET, tagged 2026-06-24)"
+make_runner "$PREFIX/bin/clasp" --norc --non-interactive --load FILE
+note "Clasp $V (built from its GitHub release source archive, tagged 2026-06-24)"
