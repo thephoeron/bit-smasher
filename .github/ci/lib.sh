@@ -20,8 +20,8 @@ check_sha () {
   actual=$(sha256sum "$1" | cut -d' ' -f1)
   echo "sha256 $1 $actual"
   if [ -z "$2" ]; then
-    echo "::warning::$1 has no pinned SHA-256 yet"
-    return 0
+    echo "::error::$1 has no pinned SHA-256"
+    return 1
   fi
   echo "$2  $1" | sha256sum -c -
 }
