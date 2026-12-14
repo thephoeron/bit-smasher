@@ -24,5 +24,9 @@ if [ ! -x "$PREFIX/bin/clasp" ]; then
   ninja -C build > ninja.log 2>&1 || { tail -n 60 ninja.log; exit 1; }
   ninja -C build install > install.log 2>&1 || { tail -n 40 install.log; exit 1; }
 fi
-make_runner "$PREFIX/bin/clasp" --norc --non-interactive --load FILE
+# The binary does not find libclasp.so by itself once the build tree is
+# gone (as when the build comes from the cache), so name its directory.
+LIBDIR=$(dirname "$(find "$PREFIX" -name 'libclasp.so*' | head -n 1)")
+echo "libclasp.so in $LIBDIR"
+make_runner env LD_LIBRARY_PATH="$LIBDIR" "$PREFIX/bin/clasp" --norc --non-interactive --load FILE
 note "Clasp $V (built from its GitHub release source archive, tagged 2026-06-24)"

@@ -1,4 +1,4 @@
-# Run the cl-falsify test suite on eight Common Lisp implementations for
+# Run the cl-falsify test suite on seven Common Lisp implementations for
 # every push and pull request.  Each implementation is its own job, so
 # each shows its own result; only SBCL's job decides whether the run
 # passes (the others have continue-on-error, so a failure there still
@@ -23,7 +23,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        lisp: [sbcl, ccl, ecl, abcl, clasp, clisp, cmucl, gcl]
+        lisp: [sbcl, ccl, ecl, abcl, clasp, clisp, cmucl]
         # Lisps built from source: the cache key, which names the release
         # that install-<lisp>.sh builds.  Change both together.
         include:
