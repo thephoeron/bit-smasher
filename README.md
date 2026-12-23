@@ -7,7 +7,7 @@ Common Lisp library for handling bit vectors, bit vector arithmetic, and type co
 
 Available in Quicklisp as of July 2014 release.
 
-Documentation available at: https://thephoeron.common-lisp.dev/bit-smasher/
+Documentation available at: https://thephoeron.github.io/bit-smasher/
 
 ### Supported Platforms
 
