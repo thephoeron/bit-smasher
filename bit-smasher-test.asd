@@ -7,9 +7,9 @@
   :description "The cl-falsify test suite for BIT-SMASHER."
   :author "\"the Phoeron\" Colin J.E. Lupton"
   :mailto "thephoeron@protonmail.com"
-  :homepage "https://thephoeron.common-lisp.dev/bit-smasher/"
-  :source-control (:git "https://gitlab.common-lisp.net/thephoeron/bit-smasher/")
-  :bug-tracker "https://gitlab.common-lisp.net/thephoeron/bit-smasher/-/issues/"
+  :homepage "https://thephoeron.github.io/bit-smasher/"
+  :source-control (:git "https://github.com/thephoeron/bit-smasher.git")
+  :bug-tracker "https://github.com/thephoeron/bit-smasher/issues"
   :version (:read-file-form "VERSION")
   :license "MIT"
   :depends-on (bit-smasher

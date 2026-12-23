@@ -6,6 +6,14 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.1.1] - 2026-12-23
+
+### Fixed
+- The system definitions gave gitlab.common-lisp.net as the source
+  repository and bug tracker, but development is on GitHub. `:source-control`
+  and `:bug-tracker` now point there, and `:homepage` and the README's
+  documentation link point to the GitHub Pages site. No code has changed.
+
 ## [1.1.0] - 2026-12-14
 
 ### Added
