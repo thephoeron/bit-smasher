@@ -5,9 +5,23 @@
 
 Common Lisp library for handling bit vectors, bit vector arithmetic, and type conversions.
 
-Available in Quicklisp as of July 2014 release.
+Available in Quicklisp since its July 2014 release.
 
 Documentation available at: https://thephoeron.github.io/bit-smasher/
+
+### Installing
+
+```lisp
+(ql:quickload "bit-smasher")
+```
+
+Its package is `bit-smasher`, with the nickname `bitsmash`. The examples below
+run in a package that uses it:
+
+```lisp
+(defpackage #:my-bits (:use #:cl #:bit-smasher))
+(in-package #:my-bits)
+```
 
 ### Supported Platforms
 
@@ -126,11 +140,12 @@ word-length is expected.
 
 ### Running the Tests
 
-The tests use [cl-falsify](https://github.com/thephoeron/cl-falsify). With
-it where ASDF can find it:
+The tests use [cl-falsify](https://github.com/thephoeron/cl-falsify), which
+`ql:quickload` fetches with them:
 
 ```lisp
-(asdf:test-system :bit-smasher)
+(ql:quickload "bit-smasher-test")
+(asdf:test-system "bit-smasher")
 ```
 
 GitHub Actions runs them on seven implementations for every push and pull
