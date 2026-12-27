@@ -140,11 +140,12 @@ word-length is expected.
 
 ### Running the Tests
 
-The tests use [cl-falsify](https://github.com/thephoeron/cl-falsify). With
-it where ASDF can find it:
+The tests use [cl-falsify](https://github.com/thephoeron/cl-falsify), which
+`ql:quickload` fetches with them:
 
 ```lisp
-(asdf:test-system :bit-smasher)
+(ql:quickload "bit-smasher-test")
+(asdf:test-system "bit-smasher")
 ```
 
 GitHub Actions runs them on seven implementations for every push and pull
