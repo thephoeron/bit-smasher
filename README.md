@@ -1,6 +1,7 @@
 # BIT-SMASHER
 
 [![Quicklisp](https://quickdocs.org/badge/bit-smasher.svg)](https://quickdocs.org/bit-smasher/)
+[![CI](https://github.com/thephoeron/bit-smasher/actions/workflows/ci.yml/badge.svg)](https://github.com/thephoeron/bit-smasher/actions/workflows/ci.yml)
 [![MIT License](https://img.shields.io/badge/license-MIT-blue.svg)](./LICENSE)
 
 Common Lisp library for handling bit vectors, bit vector arithmetic, and type conversions.
@@ -14,6 +15,19 @@ Documentation available at: https://thephoeron.github.io/bit-smasher/
 ```lisp
 (ql:quickload "bit-smasher")
 ```
+
+For changes made since Quicklisp's last release, add
+[Ultralisp](https://ultralisp.org/), which follows this repository, to
+Quicklisp:
+
+```lisp
+(ql-dist:install-dist "http://dist.ultralisp.org/" :prompt nil)
+```
+
+In a new session, the same `ql:quickload` loads the latest version. Quicklisp
+then takes any other library that Ultralisp has from there too. If you would
+rather not, clone this repository into `~/quicklisp/local-projects/`, and the
+same form loads your copy instead.
 
 Its package is `bit-smasher`, with the nickname `bitsmash`. The examples below
 run in a package that uses it:
