@@ -47,13 +47,13 @@
 
 (deftest non-simple-octets (:suite hardening :claim "Adjustable octet-vectors convert like simple ones")
   ;; 1.0.4 signalled TYPE-ERROR for INT<- of an adjustable octet-vector.
-  (let ((o (adjustable-octets 1 2)))
-    (expect-equal #x0102 (int<- o))
-    (expect-equal #x0102 (octets->int o))
-    (expect-equal "0102" (hex<- o))
-    (expect-equal #*0000000100000010 (bits<- o))
-    (expect-equal 2 (byte-length o))
-    (expect-equal 9 (min-bit-length o))))
+  (let ((octets (adjustable-octets 1 2)))
+    (expect-equal #x0102 (int<- octets))
+    (expect-equal #x0102 (octets->int octets))
+    (expect-equal "0102" (hex<- octets))
+    (expect-equal #*0000000100000010 (bits<- octets))
+    (expect-equal 2 (byte-length octets))
+    (expect-equal 9 (min-bit-length octets))))
 
 (deftest non-simple-strings (:suite hardening :claim "Adjustable hex strings convert like simple ones")
   (expect-equal 255 (int<- (adjustable-string "0ff")))

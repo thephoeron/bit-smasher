@@ -44,18 +44,19 @@ TYPE-ERROR for a character that is not a hexadecimal digit."
 a TYPE-ERROR for a character that is not a hexadecimal digit."
   (octets->int (hex->octets x)))
 
-(defun octets->hex (o)
-  "Return the hexadecimal string for octet-vector O: two lowercase digits for
-each octet."
-  (byte-array-to-hex-string o))
+(defun octets->hex (octets)
+  "Return the hexadecimal string for octet-vector OCTETS: two lowercase digits
+for each octet."
+  (byte-array-to-hex-string octets))
 
-(defun octets->int (o)
-  "Return the integer value for octet-vector O, most significant octet first."
-  (octets-to-integer o))
+(defun octets->int (octets)
+  "Return the integer value for octet-vector OCTETS, most significant octet
+first."
+  (octets-to-integer octets))
 
-(defun octets->bits (o)
-  "Return the bit-vector for octet-vector O, eight bits for each octet."
-  (hex->bits (octets->hex o)))
+(defun octets->bits (octets)
+  "Return the bit-vector for octet-vector OCTETS, eight bits for each octet."
+  (hex->bits (octets->hex octets)))
 
 (defun int->octets (n)
   "Return the octet-vector for non-negative integer N, most significant octet

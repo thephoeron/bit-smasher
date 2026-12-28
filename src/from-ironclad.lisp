@@ -49,12 +49,12 @@ Signal a TYPE-ERROR for any character that is not a hexadecimal digit."
                   (aref hexdigits (ldb (byte 4 0) byte))))
        finally (return string))))
 
-(defun octets-to-integer (octet-vec)
-  "Return the integer whose big-endian octets are OCTET-VEC, which may be
+(defun octets-to-integer (octets)
+  "Return the integer whose big-endian octets are OCTETS, which may be
 any vector of (UNSIGNED-BYTE 8), simple or not."
-  (declare (type (vector (unsigned-byte 8)) octet-vec))
+  (declare (type (vector (unsigned-byte 8)) octets))
   (let ((sum 0))
-    (loop for octet across octet-vec
+    (loop for octet across octets
           do (setf sum (logior (ash sum 8) octet)))
     sum))
 
@@ -62,9 +62,9 @@ any vector of (UNSIGNED-BYTE 8), simple or not."
   "Return the big-endian octets of the integer BIGNUM, as few as hold it:
 #() for 0.  A negative BIGNUM gives the low octets of its two's complement."
   (let* ((n-bytes (ceiling n-bits 8))
-         (octet-vec (make-array n-bytes :element-type '(unsigned-byte 8))))
-    (declare (type (simple-array (unsigned-byte 8) (*)) octet-vec))
+         (octets (make-array n-bytes :element-type '(unsigned-byte 8))))
+    (declare (type (simple-array (unsigned-byte 8) (*)) octets))
     (loop for i from (1- n-bytes) downto 0
           for index from 0
-          do (setf (aref octet-vec index) (ldb (byte 8 (* i 8)) bignum))
-          finally (return octet-vec))))
+          do (setf (aref octets index) (ldb (byte 8 (* i 8)) bignum))
+          finally (return octets))))
