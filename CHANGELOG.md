@@ -11,6 +11,19 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   with an entry and a tested example for each exported name. The README links
   to it, and the site uses the Minimal theme.
 
+### Changed
+- **Breaking:** `twos-complement-p` now tests whether a value fits a two's
+  complement word, which in _N_ bits holds the integers from `-2^(N-1)` to
+  `2^(N-1)-1`. Until now it tested whether the value's `min-bit-length` was
+  even, so many of its answers change: `(twos-complement-p 255)` was `T` and is
+  now `NIL`, and `(twos-complement-p 256)` was `NIL` and is now `T`. To keep the
+  old test, call `(evenp (min-bit-length n))`.
+- `twos-complement-p` takes the width of the word in bits as an optional second
+  argument. Without it, the width is the value's own: a bit-vector's length, 8
+  bits for each octet, 4 for each hexadecimal digit, and whole octets for an
+  integer. It accepts negative integers, which the other functions still don't
+  support.
+
 ### Fixed
 - `hex<-` returned any string as it was, so `(hex<- "xyz")` gave `"xyz"`. A
   string with a character that is not a hexadecimal digit now signals a

@@ -47,7 +47,28 @@
     (string
      (integer-length (int<- n)))))
 
-(defun twos-complement-p (n)
-  "Test a bit-vector, octet-vector, hex-string, or non-negative integer to see if it obeys the two's complement rule."
-  (= (mod (min-bit-length n) 2) 0))
+(defun %own-width (n)
+  "Return the width in bits of the data N as it stands: the length of a
+bit-vector, 8 bits for each octet, 4 bits for each hexadecimal digit, and for
+an integer the whole octets that its INTEGER-LENGTH fills, at least one."
+  (etypecase n
+    (integer
+     (* 8 (max 1 (ceiling (integer-length n) 8))))
+    (bit-vector
+     (length n))
+    ((or (vector (unsigned-byte 8))
+         (simple-array (unsigned-byte 8) (*)))
+     (* 8 (length n)))
+    (string
+     (* 4 (length n)))))
 
+(defun twos-complement-p (n &optional width)
+  "Return true when the value of N fits a two's complement word of WIDTH bits,
+which holds the integers from -2^(WIDTH-1) to 2^(WIDTH-1)-1.
+N may be an integer, negative ones included, or a bit-vector, octet-vector or
+hex-string, which are read as non-negative.  WIDTH is a positive integer, and
+any other WIDTH signals a TYPE-ERROR.  When it is NIL or left out, it is the
+width of N itself: the length of a bit-vector, 8 bits for each octet, 4 bits
+for each hexadecimal digit, and whole octets, at least one, for an integer."
+  (check-type width (or null (integer 1)))
+  (< (min-bit-length n) (or width (%own-width n))))

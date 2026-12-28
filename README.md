@@ -147,14 +147,19 @@ or the actual length of byte vector or simple byte array.
 ```
 
 In addition to the built-in CL predicate function, `bit-vector-p`, BIT-SMASHER
-adds the predicate function `twos-complement-p`, when you need to test the
-minimum bit length for the two's complement rule. This is required where padding
-bit-vectors, octet-vectors, or hex-strings with leading zeros up to a set
-word-length is expected.
+adds the predicate function `twos-complement-p`. It tests whether a value fits a
+[two's complement](https://en.wikipedia.org/wiki/Two%27s_complement) word of a
+given width: in _N_ bits, the integers from `-2^(N-1)` to `2^(N-1)-1`. Without a
+width, it uses the width of the value itself, which for an
+integer is the whole bytes it fills. When a bit-vector, octet-vector or
+hex-string gives `NIL`, it needs a leading zero before it can be read as signed.
 
 ```lisp
-(twos-complement-p 256) => NIL
-(twos-complement-p 255) => T
+(twos-complement-p 127 8) => T
+(twos-complement-p 255 8) => NIL
+(twos-complement-p -128 8) => T ; negative integers work here, and only here
+(twos-complement-p 255) => NIL ; 8 bits
+(twos-complement-p 256) => T ; 16 bits
 ```
 
 ### Running the Tests

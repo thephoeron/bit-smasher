@@ -465,17 +465,34 @@ integer. Leading zeros never count, and 0 gives 0.
 
 ### `twos-complement-p`
 
-**Syntax:** `(twos-complement-p value)`
+**Syntax:** `(twos-complement-p value &optional width)`
 
-Returns true when the `min-bit-length` of VALUE is even, and false when it is
-odd. It doesn't test whether VALUE fits a two's complement word of some length;
-[Measuring](usage.md#measuring) shows how to do that.
+Returns true when VALUE fits a two's complement word of WIDTH bits, and false
+when it doesn't. Such a word holds the integers from `(- (expt 2 (1- width)))` to
+`(1- (expt 2 (1- width)))`. VALUE may be a negative integer here;
+bit-vectors, octet-vectors and hexadecimal strings are read as non-negative.
+
+WIDTH is a positive integer, and anything else signals a `type-error`. When it is
+`nil` or left out, it is the width of VALUE itself: a bit-vector's length, eight
+bits for each octet, four for each hexadecimal digit, and for an integer the whole
+octets that its `integer-length` fills, at least one. An empty bit-vector,
+octet-vector or string has no bits for a sign, so it gives false.
 
 ```lisp
-(twos-complement-p 255)
+(twos-complement-p 127 8)
 ;; => T
-(twos-complement-p 256)
+(twos-complement-p 128 8)
 ;; => NIL
+(twos-complement-p -128 8)
+;; => T
+(twos-complement-p 255)
+;; => NIL
+(twos-complement-p #*011111111)
+;; => T
+(twos-complement-p "")
+;; => NIL
+(twos-complement-p 1 0)
+;; signals type-error
 ```
 
 ---

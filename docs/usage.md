@@ -10,7 +10,7 @@ for each function.
 | [Converting](#converting) | The four general functions and the twelve direct ones |
 | [Widths and Leading Zeros](#widths-and-leading-zeros) | How wide each result is, and what zero converts to |
 | [Arithmetic](#arithmetic) | Sums, differences, products, quotients and shifts |
-| [Measuring](#measuring) | Lengths in bits and bytes |
+| [Measuring](#measuring) | Lengths in bits and bytes, and the two's complement test |
 | [With Common Lisp's Bit Operators](#with-common-lisps-bit-operators) | Padding bit-vectors to the same width |
 | [Limits](#limits) | What the library doesn't handle or check |
 
@@ -302,18 +302,35 @@ length, use `length`:
 ;; => (1 8 1)
 ```
 
-`twos-complement-p` is true when `min-bit-length` is an even number. That is
-all it tests. It doesn't take a word length, and it doesn't say whether a value
-fits a two's complement word: for that, compare `min-bit-length` with the word
-length less one for the sign bit.
+### Two's Complement
+
+`twos-complement-p` tests whether a value fits a
+[two's complement](https://en.wikipedia.org/wiki/Two%27s_complement) word of a
+given width in bits. The first bit of such a word is its sign, so 8 bits hold
+the integers from -128 to 127. This is the one function in the library that
+takes negative integers:
 
 ```lisp
-(mapcar #'twos-complement-p '(255 256 3 4))
+(mapcar (lambda (n) (twos-complement-p n 8)) '(127 128 -128 -129))
 ;; => (T NIL T NIL)
-(< (min-bit-length 127) 8)
-;; => T
-(< (min-bit-length 128) 8)
+```
+
+Without a width, it uses the value's own: a bit-vector's length, eight bits for
+each octet, four for each hexadecimal digit, and for an integer the whole octets
+it fills. Bit-vectors, octet-vectors and hexadecimal strings are read as
+non-negative, as everywhere in the library, so for them the test is whether the
+first bit is 0. When it isn't, a program that reads the data as signed would see a
+negative number, and the data needs a leading zero first:
+
+```lisp
+(twos-complement-p "FF")
 ;; => NIL
+(twos-complement-p "00FF")
+;; => T
+(twos-complement-p 255)
+;; => NIL
+(twos-complement-p 256)
+;; => T
 ```
 
 ## With Common Lisp's Bit Operators
@@ -345,7 +362,8 @@ leading zeros first:
 
 - **Non-negative integers only.** Floats, fractions and complex numbers signal
   a `type-error`. Negative integers aren't rejected, but what they convert to
-  isn't specified, so check for them first.
+  isn't specified, so check for them first. `twos-complement-p` alone accepts
+  them.
 - **A result can be the argument itself.** Copy it with `copy-seq` before
   changing it in place, because a general function returns an argument that is
   already in its representation:
