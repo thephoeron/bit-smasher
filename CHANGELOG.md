@@ -6,6 +6,11 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [2.0.0] - 2026-12-28
+
+A major version, because `twos-complement-p` gives different answers. Nothing
+else that worked as documented has changed.
+
 ### Added
 - A user manual in `docs/`: a front page, a usage guide and an API reference
   with an entry and a tested example for each exported name. The README links

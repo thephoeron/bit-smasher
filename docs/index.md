@@ -27,10 +27,14 @@ BIT-SMASHER is in [Quicklisp](https://www.quicklisp.org/beta/):
 (ql:quickload "bit-smasher")
 ```
 
-This manual describes version 1.1.1, which is the version in Quicklisp's
-dist of 2026-12-26. The [README](https://github.com/thephoeron/bit-smasher#installing)
-says how to get later changes from Ultralisp or from a clone, and which
-Lisps the library is tested on.
+Quicklisp's dist of 2026-12-26 ships version 1.1.1. This manual describes
+version 2.0.0; until a Quicklisp dist has it, the
+[README](https://github.com/thephoeron/bit-smasher#installing) says how to get it
+from Ultralisp or from a clone. The README also lists the Lisps the library is
+tested on. In 1.1.1, `twos-complement-p` takes one argument and tests something
+else, and `hex<-` doesn't check a string; the
+[changelog](https://github.com/thephoeron/bit-smasher/blob/master/CHANGELOG.md)
+has the details.
 
 The package is `bit-smasher`, with the nickname `bitsmash`. The examples run
 in a package that uses it:
