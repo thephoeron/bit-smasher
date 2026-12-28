@@ -7,8 +7,9 @@ for each function.
 | Section | Covers |
 |---|---|
 | [The Four Representations](#the-four-representations) | What the library reads and returns |
-| [Converting](#converting) | The four general functions and the twelve direct ones |
+| [Converting](#converting) | The general functions and the direct ones |
 | [Widths and Leading Zeros](#widths-and-leading-zeros) | How wide each result is, and what zero converts to |
+| [Octal Strings](#octal-strings) | Converting to and from octal |
 | [Arithmetic](#arithmetic) | Sums, differences, products, quotients and shifts |
 | [Measuring](#measuring) | Lengths in bits and bytes, and the two's complement test |
 | [With Common Lisp's Bit Operators](#with-common-lisps-bit-operators) | Padding bit-vectors to the same width |
@@ -34,8 +35,10 @@ is 240 in each:
 The most significant bit, octet or digit always comes first.
 
 **Hexadecimal strings** hold only the digits `0` to `9`, `a` to `f` and `A` to
-`F`, in either case, and can be of any length. A prefix such as `0x`, a space or any other
-character signals a `type-error` when the string is converted.
+`F`, in either case, and can be of any length. A prefix such as `0x`, a space or any
+other character signals a `type-error` when the string is converted.
+[Octal strings](#octal-strings) have functions of their own: everywhere else, a
+string is hexadecimal.
 
 **Octet-vectors** must have the element type `(unsigned-byte 8)`. A vector
 written as `#(1 2)` in source code is a general vector, not an octet-vector,
@@ -75,8 +78,8 @@ is named after, so you don't need to know which one you were given:
 ```
 
 **The direct functions** each go from one representation to another, and
-their names say which: `hex->bits`, `int->octets` and so on, twelve in all.
-Use them when you know what you have:
+their names say which: `hex->bits`, `int->octets` and so on. Use them when you
+know what you have:
 
 ```lisp
 (hex->bits "F0")
@@ -185,6 +188,63 @@ no octets:
 ```
 
 An empty vector or string has the value 0.
+
+## Octal Strings
+
+Common Lisp reads and prints integers in octal, with `#o17`, `~O` and
+`:radix 8`. BIT-SMASHER converts between strings of octal digits and its four
+representations. An octal string holds only the digits `0` to `7`, and can be of
+any length:
+
+```lisp
+(int->octal 255)
+;; => "377"
+(bits->octal #*00001111)
+;; => "17"
+(octal->int "17")
+;; => 15
+(octal->hex "377")
+;; => "ff"
+```
+
+**A string alone doesn't show which base it is in,** so only the functions
+whose names start with `octal->` read octal. `octal<-` converts any of the four
+representations to octal, and it reads a string as hexadecimal, as the other
+general functions do. To use an octal string with the rest of the library,
+convert it first:
+
+```lisp
+(octal<- "17")
+;; => "27"
+(int<- "17")
+;; => 23
+(bit+ (octal->int "17") 1)
+;; => #*00010000
+```
+
+**Widths:** `octal->bits` gives three bits for each digit, leading zeros
+included. Octal digits don't line up with octets, so `octal->octets` and
+`octal->hex` go by the value and drop leading zeros. The functions that make
+octal strings give no leading zeros, and `"0"` for zero:
+
+```lisp
+(octal->bits "017")
+;; => #*000001111
+(octal->octets "000377")
+;; => #(255)
+(octets->octal (octets<- "0001"))
+;; => "1"
+```
+
+**Checking:** any character but an octal digit signals a `type-error`, as do
+the spaces and the sign that `parse-integer` accepts:
+
+```lisp
+(parse-integer " +17 " :radix 8)
+;; => 15, 5
+(octal->int " +17 ")
+;; signals type-error
+```
 
 ## Arithmetic
 
@@ -364,6 +424,8 @@ leading zeros first:
   a `type-error`. Negative integers aren't rejected, but what they convert to
   isn't specified, so check for them first. `twos-complement-p` alone accepts
   them.
+- **A string is hexadecimal,** except to the functions whose names start with
+  `octal->`. `"17"` is 23 to all the others, with no sign that octal was meant.
 - **A result can be the argument itself.** Copy it with `copy-seq` before
   changing it in place, because a general function returns an argument that is
   already in its representation:

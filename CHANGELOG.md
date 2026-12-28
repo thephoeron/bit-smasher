@@ -15,6 +15,12 @@ else that worked as documented has changed.
 - A user manual in `docs/`: a front page, a usage guide and an API reference
   with an entry and a tested example for each exported name. The README links
   to it, and the site uses the Minimal theme.
+- Conversions to and from octal, as strings of octal digits: `octal<-`,
+  `octal->int`, `octal->bits`, `octal->octets`, `octal->hex`, `int->octal`,
+  `bits->octal`, `octets->octal` and `hex->octal`. The system's description
+  already listed octals, but no version had them. The other functions still read
+  a string as hexadecimal. A program that uses the package and defines one of
+  these names itself now redefines the library's function.
 - Docstrings for both packages, the type `hex-char`, the variable `*bit-map*` and
   four variables of the tests, which had none.
 

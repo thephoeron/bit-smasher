@@ -3,7 +3,7 @@
 BIT-SMASHER is a Common Lisp library for bit-vectors. It converts between
 bit-vectors, octet-vectors, hexadecimal strings and non-negative integers,
 does arithmetic on any mix of the four, and measures how many bits or bytes
-a value needs.
+a value needs. It also converts each of the four to octal strings and back.
 
 ```lisp
 (bits<- "F0")
@@ -16,8 +16,8 @@ a value needs.
 
 | Page | Covers |
 |---|---|
-| [Usage Guide](usage.md) | The four representations, converting between them, widths and leading zeros, arithmetic, measuring, working with Common Lisp's own bit operators, and the limits |
-| [API Reference](api-reference.md) | An entry for each of the 34 exported names, with a tested example; an alias shares its function's entry |
+| [Usage Guide](usage.md) | The four representations, converting between them, widths and leading zeros, octal strings, arithmetic, measuring, working with Common Lisp's own bit operators, and the limits |
+| [API Reference](api-reference.md) | An entry for each of the 43 exported names, with a tested example; an alias shares its function's entry |
 
 ## Installing
 
@@ -32,7 +32,7 @@ version 2.0.0; until a Quicklisp dist has it, the
 [README](https://github.com/thephoeron/bit-smasher#installing) says how to get it
 from Ultralisp or from a clone. The README also lists the Lisps the library is
 tested on. In 1.1.1, `twos-complement-p` takes one argument and tests something
-else, and `hex<-` doesn't check a string; the
+else, `hex<-` doesn't check a string, and there are no octal conversions; the
 [changelog](https://github.com/thephoeron/bit-smasher/blob/master/CHANGELOG.md)
 has the details.
 

@@ -11,7 +11,7 @@ Available in Quicklisp since its July 2014 release.
 The [BIT-SMASHER User Manual](https://thephoeron.github.io/bit-smasher/) has a
 [usage guide](https://thephoeron.github.io/bit-smasher/usage.html) and an
 [API reference](https://thephoeron.github.io/bit-smasher/api-reference.html)
-with an entry and a tested example for each of the 34 exported names. Its
+with an entry and a tested example for each of the 43 exported names. Its
 sources are in [`docs/`](docs/index.md). It was written by Claude (Anthropic),
 orchestrated by "the Phoeron" Colin J.E. Lupton, who maintains BIT-SMASHER.
 
@@ -111,6 +111,18 @@ octet-vectors, hexadecimal strings, and non-negative integers.
 (int->bits 10) => #*00001010
 (octets->bits (int->octets 244)) => #*11110100
 ; etc., etc...
+```
+
+Octal strings have their own functions, `octal->int`, `int->octal` and so on,
+because every other function reads a string as hexadecimal. `octal<-` turns any
+kind of value into octal.
+
+```lisp
+(octal->int "17") => 15
+(octal->bits "17") => #*001111
+(int->octal 255) => "377"
+(octal<- #*11111111) => "377"
+(octal<- "17") => "27" ; the hexadecimal string "17" is 23
 ```
 
 Bit-vectors made from integers, and the results of arithmetic, are zero-padded

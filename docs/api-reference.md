@@ -1,7 +1,7 @@
 # API Reference
 
-Every name the `bit-smasher` package exports has an entry on this page: 34
-names for 28 functions, since six have a shorter alias. An alias is the same
+Every name the `bit-smasher` package exports has an entry on this page: 43
+names for 37 functions, since six have a shorter alias. An alias is the same
 function under another name, and shares its entry. All of them are ordinary
 functions, so they can be passed to `mapcar`, `reduce` and the like.
 
@@ -17,11 +17,13 @@ The examples run in order in the package `my-bits` of the
 
 | Section | Entries |
 |---|---|
-| [General Conversions](#general-conversions) | `bits<-`, `octets<-`, `hex<-`, `int<-` |
+| [General Conversions](#general-conversions) | `bits<-`, `octets<-`, `hex<-`, `int<-`, `octal<-` |
 | [Conversions from Hexadecimal Strings](#conversions-from-hexadecimal-strings) | `hex->bits`, `hex->octets`, `hex->int` |
 | [Conversions from Octet-Vectors](#conversions-from-octet-vectors) | `octets->bits`, `octets->hex`, `octets->int` |
 | [Conversions from Integers](#conversions-from-integers) | `int->bits`, `int->octets`, `int->hex` |
 | [Conversions from Bit-Vectors](#conversions-from-bit-vectors) | `bits->hex`, `bits->octets`, `bits->int` |
+| [Conversions from Octal Strings](#conversions-from-octal-strings) | `octal->bits`, `octal->octets`, `octal->int`, `octal->hex` |
+| [Conversions to Octal Strings](#conversions-to-octal-strings) | `int->octal`, `bits->octal`, `octets->octal`, `hex->octal` |
 | [Arithmetic](#arithmetic) | `bit-sum`, `bit+`, `bit-difference`, `bit-`, `bit-product`, `bit*`, `bit-quotient`, `bit/`, `bit-floor`, `bit-ceiling` |
 | [Shifts](#shifts) | `lshift`, `<<`, `rshift`, `>>` |
 | [Measurement](#measurement) | `byte-length`, `wide-bit-length`, `min-bit-length`, `twos-complement-p` |
@@ -30,8 +32,8 @@ The examples run in order in the package `my-bits` of the
 
 ## General Conversions
 
-Each returns an argument that is already in its representation as it is, not
-as a copy.
+The first four return an argument that is already in their representation as it
+is, not as a copy. All five read a string as hexadecimal.
 
 ### `bits<-`
 
@@ -92,6 +94,23 @@ For a bit-vector, the second value is the number of bits in it.
 ;; => 255
 (int<- #*00001010)
 ;; => 10, 8
+```
+
+### `octal<-`
+
+**Syntax:** `(octal<- value)`
+
+Returns VALUE as a string of octal digits with no leading zeros. A value of 0
+gives `"0"`. A string is read as hexadecimal, not octal, and the result is always
+a new string.
+
+```lisp
+(octal<- 255)
+;; => "377"
+(octal<- #*001111)
+;; => "17"
+(octal<- "17")
+;; => "27"
 ```
 
 ---
@@ -281,6 +300,121 @@ second value.
 ```lisp
 (bits->int #*00001111)
 ;; => 15, 8
+```
+
+---
+
+## Conversions from Octal Strings
+
+In this section, OCTAL is a string of octal digits, `0` to `7`. These functions
+signal a `type-error` for any other character, spaces and signs included. They
+don't check that OCTAL is a string: what happens when it isn't depends on the
+Lisp and its `safety` setting. An empty string has the value 0.
+
+### `octal->bits`
+
+**Syntax:** `(octal->bits octal)`
+
+Returns a new bit-vector with three bits for each digit of OCTAL, leading zeros
+included.
+
+```lisp
+(octal->bits "17")
+;; => #*001111
+```
+
+### `octal->octets`
+
+**Syntax:** `(octal->octets octal)`
+
+Returns a new octet-vector of the fewest octets that hold the value of OCTAL,
+most significant octet first. A value of 0 gives `#()`.
+
+```lisp
+(octal->octets "400")
+;; => #(1 0)
+(octal->octets "000")
+;; => #()
+```
+
+### `octal->int`
+
+**Syntax:** `(octal->int octal)`
+
+Returns the integer that OCTAL stands for.
+
+```lisp
+(octal->int "17")
+;; => 15
+(octal->int "18")
+;; signals type-error
+```
+
+### `octal->hex`
+
+**Syntax:** `(octal->hex octal)`
+
+Returns a new hexadecimal string for the value of OCTAL, with two lower-case
+digits for each of the octets that hold it. A value of 0 gives `"00"`.
+
+```lisp
+(octal->hex "377")
+;; => "ff"
+(octal->hex "17")
+;; => "0f"
+```
+
+---
+
+## Conversions to Octal Strings
+
+Each returns a new string of octal digits with no leading zeros, or `"0"` for a
+value of 0. What happens with an argument of another type depends on the Lisp and
+its `safety` setting.
+
+### `int->octal`
+
+**Syntax:** `(int->octal integer)`
+
+Returns the octal string for INTEGER, a non-negative integer.
+
+```lisp
+(int->octal 8)
+;; => "10"
+```
+
+### `bits->octal`
+
+**Syntax:** `(bits->octal bits)`
+
+Returns the octal string for the value of the bit-vector BITS.
+
+```lisp
+(bits->octal #*11111111)
+;; => "377"
+```
+
+### `octets->octal`
+
+**Syntax:** `(octets->octal octets)`
+
+Returns the octal string for the value of the octet-vector OCTETS.
+
+```lisp
+(octets->octal (octets<- "0100"))
+;; => "400"
+```
+
+### `hex->octal`
+
+**Syntax:** `(hex->octal hex)`
+
+Returns the octal string for the value of the hexadecimal string HEX. Signals a
+`type-error` for a character that isn't a hexadecimal digit.
+
+```lisp
+(hex->octal "FF")
+;; => "377"
 ```
 
 ---
