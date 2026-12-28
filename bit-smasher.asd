@@ -4,7 +4,7 @@
 ;;;; See LICENSE for additional information.
 
 (defsystem bit-smasher
-  :description "Utility library for handling bit vectors, bit vector arithmetic, and universal integer type conversions between bit-vectors, byte-vectors, octals, decimals, and hexadecimal notation."
+  :description "Utility library for handling bit vectors, bit vector arithmetic, and universal integer type conversions between bit-vectors, octet-vectors, octals, decimals, and hexadecimal notation."
   :author "\"the Phoeron\" Colin J.E. Lupton"
   :mailto "thephoeron@protonmail.com"
   :homepage "https://thephoeron.github.io/bit-smasher/"

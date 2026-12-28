@@ -9,9 +9,9 @@ set -euo pipefail
 LISP_HOME="$HOME/lisp"
 mkdir -p "$LISP_HOME"
 
-# fetch URL FILE
+# fetch URL FILE -- download, retrying even when the connection is reset.
 fetch () {
-  curl -fsSL --retry 3 --connect-timeout 30 --max-time 600 -o "$2" "$1"
+  curl -fsSL --retry 5 --retry-all-errors --connect-timeout 30 --max-time 600 -o "$2" "$1"
 }
 
 # check_sha FILE SHA256 -- stop unless FILE has the pinned SHA-256.

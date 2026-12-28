@@ -8,7 +8,12 @@ Common Lisp library for handling bit vectors, bit vector arithmetic, and type co
 
 Available in Quicklisp since its July 2014 release.
 
-Documentation available at: https://thephoeron.github.io/bit-smasher/
+The [BIT-SMASHER User Manual](https://thephoeron.github.io/bit-smasher/) has a
+[usage guide](https://thephoeron.github.io/bit-smasher/usage.html) and an
+[API reference](https://thephoeron.github.io/bit-smasher/api-reference.html)
+with an entry and a tested example for each of the 43 exported names. Its
+sources are in [`docs/`](docs/index.md). It was written by Claude (Anthropic),
+orchestrated by "the Phoeron" Colin J.E. Lupton, who maintains BIT-SMASHER.
 
 ### Installing
 
@@ -39,8 +44,8 @@ run in a package that uses it:
 
 ### Supported Platforms
 
-Release 1.1.0 passes all 31 of its tests in continuous integration
-(GitHub Actions, Ubuntu 24.04, x86-64, checked on 2026-12-14) on:
+Version 2.0.0 passes all 45 of its tests in continuous integration
+(GitHub Actions, Ubuntu 24.04, x86-64, checked on 2026-12-28) on:
 
 - SBCL 2.6.11 (binary release from sbcl.org)
 - Clozure CL 1.14 (linuxx8664)
@@ -54,12 +59,12 @@ Release 1.1.0 passes all 31 of its tests in continuous integration
 Only SBCL's result decides whether a CI run passes; each of the others shows
 its own pass or fail. GCL is not tested, because Quicklisp does not support it.
 
-Locally, 1.1.0 also *compiles without warning* and passes all tests on SBCL
-2.6.11 and ECL 21.2.1 (x86-64 Linux).
+Locally, 2.0.0 also *compiles without warning* and passes all tests on SBCL
+2.6.11 (x86-64 Linux), as 1.1.0 did on ECL 21.2.1.
 
 Release 1.0.4 was also reported to pass on 64-bit Clozure CL 1.12.1,
 CLISP 2.49.92, ABCL 1.9.0 and Allegro CL 10.1, and to compile with warnings
-on LispWorks 8.0.1; these have not been rechecked for 1.1.0. It did not
+on LispWorks 8.0.1; these have not been rechecked since. It did not
 build on CLASP CL 1.0.0 or CMUCL 21d.
 
 ### Usage Notes and Limitations
@@ -77,15 +82,18 @@ please refer to:
 * Successful Lisp: [Chapter 18](http://psg.com/~dlamkins/sl/chapter18.html)
 
 BIT-SMASHER only handles the set of non-negative integers.  As such, arithmetic
-on bit-vectors may not always produce the results you expect&mdash;return values
-of all arithmetic functions are given as the bit-vector of the absolute ceiling
-value. Converting a float, fraction or complex number signals a `type-error`.
-Negative integers are not supported: they are not rejected, but what they
-convert to is not specified (today, the low octets of their two's complement).
+on bit-vectors may not always produce the results you expect&mdash;a difference
+is given as its absolute value, without its sign. Quotients are whole numbers:
+`bit/` and `bit-floor` round down, and `bit-ceiling` rounds up. Converting a
+float, fraction or complex number signals a `type-error`. Negative integers are
+not supported, except by `twos-complement-p`: they are not rejected, but what
+they convert to is not specified (today, the low octets of their two's
+complement).
 
-Hexadecimal strings may be of any length and either case. A string of odd
-length reads as if it had a leading `0`, and any character that is not a
-hexadecimal digit signals a `type-error`.
+Hexadecimal strings may be of any length and either case, and any character
+that is not a hexadecimal digit signals a `type-error`. A string of odd length
+converts to octets and integers as if it had a leading `0`. To a bit-vector, it
+gives exactly four bits for each digit, without that `0`.
 
 ### Examples
 
@@ -105,21 +113,38 @@ octet-vectors, hexadecimal strings, and non-negative integers.
 ; etc., etc...
 ```
 
-Bit-vectors are returned zero-padded to the next full byte.
+Octal strings have their own functions, `octal->int`, `int->octal` and so on,
+because every other function reads a string as hexadecimal. `octal<-` turns any
+kind of value into octal.
+
+```lisp
+(octal->int "17") => 15
+(octal->bits "17") => #*001111
+(int->octal 255) => "377"
+(octal<- #*11111111) => "377"
+(octal<- "17") => "27" ; the hexadecimal string "17" is 23
+```
+
+Bit-vectors made from integers, and the results of arithmetic, are zero-padded
+to the next full byte. Those made from hexadecimal strings have four bits for
+each digit.
 
 ```lisp
 (bits<- 255) => #*11111111
 (bits<- 256) => #*0000000100000000
+(bits<- "F") => #*1111
 ```
 
 Arithmetic on bit-vectors can be achieved through the functions `bit-sum`,
 `bit-difference`, `bit-product`, `bit-quotient`, `bit-floor`, `bit-ceiling`,
 `lshift`, and `rshift`.  There are also the shorthand functions, `bit+`, `bit-`,
-`bit*`, `bit/`, `<<`, and `>>`.  As stated above, the bit-vector arithmetic
-functions return the absolute ceiling value of the operation.  So,
+`bit*`, `bit/`, `<<`, and `>>`.  As stated above, differences lose their
+sign, and `bit/` rounds down and returns the remainder as its second value.  So,
 
 ```lisp
 (bit- #*0000 #*0010) => #*00000010 ; +2, not -2
+(bit/ 7 4) => #*00000001, #*00000011
+(bit-ceiling 7 4) => #*00000010
 ```
 
 The measurement functions `wide-bit-length` and `min-bit-length` tell you the
@@ -142,14 +167,19 @@ or the actual length of byte vector or simple byte array.
 ```
 
 In addition to the built-in CL predicate function, `bit-vector-p`, BIT-SMASHER
-adds the predicate function `twos-complement-p`, when you need to test the
-minimum bit length for the two's complement rule. This is required where padding
-bit-vectors, octet-vectors, or hex-strings with leading zeros up to a set
-word-length is expected.
+adds the predicate function `twos-complement-p`. It tests whether a value fits a
+[two's complement](https://en.wikipedia.org/wiki/Two%27s_complement) word of a
+given width: in _N_ bits, the integers from `-2^(N-1)` to `2^(N-1)-1`. Without a
+width, it uses the width of the value itself, which for an integer is the whole
+bytes it fills. When a bit-vector, octet-vector or hex-string gives `NIL`, it
+needs a leading zero before it can be read as signed.
 
 ```lisp
-(twos-complement-p 256) => NIL
-(twos-complement-p 255) => T
+(twos-complement-p 127 8) => T
+(twos-complement-p 255 8) => NIL
+(twos-complement-p -128 8) => T ; negative integers work here, and only here
+(twos-complement-p 255) => NIL ; 8 bits
+(twos-complement-p 256) => T ; 16 bits
 ```
 
 ### Running the Tests

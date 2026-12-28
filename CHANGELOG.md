@@ -6,6 +6,57 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [2.0.0] - 2026-12-28
+
+A major version, because `twos-complement-p` gives different answers. Nothing
+else that worked as documented has changed.
+
+### Added
+- A user manual in `docs/`: a front page, a usage guide and an API reference
+  with an entry and a tested example for each exported name. The README links
+  to it, and the site uses the Minimal theme.
+- Conversions to and from octal, as strings of octal digits: `octal<-`,
+  `octal->int`, `octal->bits`, `octal->octets`, `octal->hex`, `int->octal`,
+  `bits->octal`, `octets->octal` and `hex->octal`. The system's description
+  already listed octals, but no version had them. The other functions still read
+  a string as hexadecimal. A program that uses the package and defines one of
+  these names itself now redefines the library's function.
+- Docstrings for both packages, the type `hex-char`, the variable `*bit-map*` and
+  four variables of the tests, which had none.
+
+### Changed
+- **Breaking:** `twos-complement-p` now tests whether a value fits a two's
+  complement word, which in _N_ bits holds the integers from `-2^(N-1)` to
+  `2^(N-1)-1`. Until now it tested whether the value's `min-bit-length` was
+  even, so many of its answers change: `(twos-complement-p 255)` was `T` and is
+  now `NIL`, and `(twos-complement-p 256)` was `NIL` and is now `T`. To keep the
+  old test, call `(evenp (min-bit-length n))`.
+- `twos-complement-p` takes the width of the word in bits as an optional second
+  argument. Without it, the width is the value's own: a bit-vector's length, 8
+  bits for each octet, 4 for each hexadecimal digit, and whole octets for an
+  integer. It accepts negative integers, which the other functions still don't
+  support.
+
+### Fixed
+- `hex<-` returned any string as it was, so `(hex<- "xyz")` gave `"xyz"`. A
+  string with a character that is not a hexadecimal digit now signals a
+  `type-error`, as the README says and as every other conversion does. Good
+  strings still come back as they are, not copied.
+- The README said that every bit-vector is padded to a full byte, that
+  hexadecimal strings of odd length always read as if they had a leading `0`,
+  and that all arithmetic rounds up. `hex->bits` and `bits<-` give four bits for
+  each digit of a string, and `bit/` and `bit-floor` round down. The code was as
+  intended, and has not changed.
+- Docstrings that disagreed with the code. The arithmetic functions said that
+  they round up, `wide-bit-length` that it gives the most bits a value can need,
+  and `byte-length` that it gives the bytes a value requires, though it counts
+  leading zeros. The conversions' docstrings now also give the case, padding and
+  secondary values of what they return.
+- On ABCL, the six short names, such as `bit+`, had no docstring, and making them
+  dropped the docstring of the function they name. Both names now have it.
+- Continuous integration retries a download when the server resets the
+  connection, as abcl.org often did.
+
 ## [1.1.1] - 2026-12-23
 
 ### Fixed

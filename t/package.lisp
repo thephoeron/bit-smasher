@@ -7,4 +7,5 @@
 
 (defpackage bit-smasher-test
   (:use cl bit-smasher cl-falsify)
+  (:documentation "The cl-falsify test suite for BIT-SMASHER.")
   (:export #:all))

@@ -21,9 +21,12 @@
                     #*1100
                     #*1101
                     #*1110
-                    #*1111))
+                    #*1111)
+  "The 4-bit vector for each hexadecimal digit, indexed by the digit's value.
+Its elements are literal and shared, so nothing may modify them.")
 
 (deftype hex-char ()
+  "A character that is a hexadecimal digit, in either case."
   `(member #\0 #\1 #\2 #\3 #\4 #\5 #\6 #\7 #\8 #\9
            #\a #\b #\c #\d #\e #\f
            #\A #\B #\C #\D #\E #\F))
@@ -61,3 +64,23 @@ not a copy: callers must not modify it."
   "Return a fresh bit vector for the hexadecimal digit CHAR."
   (declare (optimize (speed 2)))
   (copy-seq (hex-to-bit-lookup/unsafe char)))
+
+(defun %check-hex-string (string)
+  "Return STRING itself, or signal a TYPE-ERROR when it holds a character
+that is not a hexadecimal digit."
+  (declare (type string string))
+  (loop for char across string
+        do (hexchar->int char))
+  string)
+
+(deftype octal-char ()
+  "A character that is an octal digit."
+  '(member #\0 #\1 #\2 #\3 #\4 #\5 #\6 #\7))
+
+(declaim (ftype (function (t) (integer 0 7)) %octalchar->int))
+(defun %octalchar->int (char)
+  "Return the value, 0 to 7, of the octal digit CHAR.
+Signal a TYPE-ERROR when CHAR is not one of 0-7, whatever the caller's SAFETY."
+  (if (and (characterp char) (char<= #\0 char #\7))
+      (- (char-code char) #.(char-code #\0))
+      (error 'type-error :datum char :expected-type 'octal-char)))
