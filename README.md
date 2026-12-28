@@ -44,8 +44,8 @@ run in a package that uses it:
 
 ### Supported Platforms
 
-Release 1.1.0 passes all 31 of its tests in continuous integration
-(GitHub Actions, Ubuntu 24.04, x86-64, checked on 2026-12-14) on:
+Version 2.0.0 passes all 35 of its tests in continuous integration
+(GitHub Actions, Ubuntu 24.04, x86-64, checked on 2026-12-28) on:
 
 - SBCL 2.6.11 (binary release from sbcl.org)
 - Clozure CL 1.14 (linuxx8664)
@@ -59,12 +59,12 @@ Release 1.1.0 passes all 31 of its tests in continuous integration
 Only SBCL's result decides whether a CI run passes; each of the others shows
 its own pass or fail. GCL is not tested, because Quicklisp does not support it.
 
-Locally, 1.1.0 also *compiles without warning* and passes all tests on SBCL
-2.6.11 and ECL 21.2.1 (x86-64 Linux).
+Locally, 2.0.0 also *compiles without warning* and passes all tests on SBCL
+2.6.11 (x86-64 Linux), as 1.1.0 did on ECL 21.2.1.
 
 Release 1.0.4 was also reported to pass on 64-bit Clozure CL 1.12.1,
 CLISP 2.49.92, ABCL 1.9.0 and Allegro CL 10.1, and to compile with warnings
-on LispWorks 8.0.1; these have not been rechecked for 1.1.0. It did not
+on LispWorks 8.0.1; these have not been rechecked since. It did not
 build on CLASP CL 1.0.0 or CMUCL 21d.
 
 ### Usage Notes and Limitations
@@ -158,9 +158,9 @@ In addition to the built-in CL predicate function, `bit-vector-p`, BIT-SMASHER
 adds the predicate function `twos-complement-p`. It tests whether a value fits a
 [two's complement](https://en.wikipedia.org/wiki/Two%27s_complement) word of a
 given width: in _N_ bits, the integers from `-2^(N-1)` to `2^(N-1)-1`. Without a
-width, it uses the width of the value itself, which for an
-integer is the whole bytes it fills. When a bit-vector, octet-vector or
-hex-string gives `NIL`, it needs a leading zero before it can be read as signed.
+width, it uses the width of the value itself, which for an integer is the whole
+bytes it fills. When a bit-vector, octet-vector or hex-string gives `NIL`, it
+needs a leading zero before it can be read as signed.
 
 ```lisp
 (twos-complement-p 127 8) => T

@@ -469,8 +469,8 @@ integer. Leading zeros never count, and 0 gives 0.
 
 Returns true when VALUE fits a two's complement word of WIDTH bits, and false
 when it doesn't. Such a word holds the integers from `(- (expt 2 (1- width)))` to
-`(1- (expt 2 (1- width)))`. VALUE may be a negative integer here;
-bit-vectors, octet-vectors and hexadecimal strings are read as non-negative.
+`(1- (expt 2 (1- width)))`. VALUE may be a negative integer here; bit-vectors,
+octet-vectors and hexadecimal strings are read as non-negative.
 
 WIDTH is a positive integer, and anything else signals a `type-error`. When it is
 `nil` or left out, it is the width of VALUE itself: a bit-vector's length, eight
