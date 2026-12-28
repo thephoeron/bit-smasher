@@ -34,7 +34,8 @@
   (expect-signals type-error (hex<- "0xFF"))
   (expect-signals type-error (hex<- (adjustable-string "f f"))))
 
-(deftest odd-length-hex (:suite hardening :claim "A hex string of odd length reads as if it had a leading 0")
+(deftest odd-length-hex (:suite hardening
+                         :claim "A hex string of odd length gives octets and integers as if it had a leading 0, and four bits per digit")
   ;; 1.0.4 signalled an index error for HEX->OCTETS, HEX->INT and INT<- of these.
   (expect-equal 15 (int<- "F"))
   (expect-equal #xabc (hex->int "abc"))

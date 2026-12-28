@@ -9,7 +9,10 @@
 (declaim (inline byte-length wide-bit-length min-bit-length twos-complement-p))
 
 (defun byte-length (n)
-  "Return the number of bytes required to represent an integer, bit-vector, or hex-string value; or the actual length of an octet-vector, N."
+  "Return the number of octets that OCTETS<- gives for N, an integer, bit-vector,
+octet-vector, or hex-string.  Leading zeros count in an octet-vector or a
+hex-string, and not in a bit-vector, so a bit-vector of zeros gives 0 where the
+integer 0 gives 1."
   (etypecase n
     (integer
      (length (octets<- n)))
@@ -22,7 +25,10 @@
      (length (octets<- n)))))
 
 (defun wide-bit-length (n)
-  "Return the maximum number of bits required to represent an integer, bit-vector, octet-vector, or hex-string value N."
+  "Return the length of the bit-vector that the library makes for the value N:
+the fewest whole octets that hold an integer, or the value of a bit-vector, and
+at least one; eight bits for each octet of an octet-vector; and four bits for
+each digit of a hex-string."
   (etypecase n
     (integer
      (length (bits<- n)))
@@ -35,7 +41,9 @@
      (length (bits<- n)))))
 
 (defun min-bit-length (n)
-  "Return the minimum number of bits required to represent an integer, bit-vector, octet-vector, or hex-string value N."
+  "Return the minimum number of bits required to represent an integer, bit-vector,
+octet-vector, or hex-string value N, as INTEGER-LENGTH gives it: leading zeros
+do not count, and 0 gives 0."
   (etypecase n
     (integer
      (integer-length n))

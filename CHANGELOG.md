@@ -15,6 +15,8 @@ else that worked as documented has changed.
 - A user manual in `docs/`: a front page, a usage guide and an API reference
   with an entry and a tested example for each exported name. The README links
   to it, and the site uses the Minimal theme.
+- Docstrings for both packages, the type `hex-char`, the variable `*bit-map*` and
+  four variables of the tests, which had none.
 
 ### Changed
 - **Breaking:** `twos-complement-p` now tests whether a value fits a two's
@@ -39,6 +41,11 @@ else that worked as documented has changed.
   and that all arithmetic rounds up. `hex->bits` and `bits<-` give four bits for
   each digit of a string, and `bit/` and `bit-floor` round down. The code was as
   intended, and has not changed.
+- Docstrings that disagreed with the code. The arithmetic functions said that
+  they round up, `wide-bit-length` that it gives the most bits a value can need,
+  and `byte-length` that it gives the bytes a value requires, though it counts
+  leading zeros. The conversions' docstrings now also give the case, padding and
+  secondary values of what they return.
 
 ## [1.1.1] - 2026-12-23
 

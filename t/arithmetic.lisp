@@ -31,7 +31,7 @@
 ;;; The arithmetic against CL's own, over drawn operands.
 
 (deftest arithmetic-matches-cl (:suite arithmetic :trials 300
-                                :claim "BIT+, BIT-, BIT* and BIT-FLOOR give the absolute ceiling of CL's +, -, * and FLOOR")
+                                :claim "BIT+, BIT*, BIT-FLOOR, BIT-CEILING and BIT/ agree with CL's +, *, FLOOR and CEILING, and BIT- is the absolute value of CL's -")
   (with-factors ((a (sized-naturals)) (b (sized-naturals)))
     (expect-equal (+ a b) (int<- (bit-sum a (bits<- b))))
     (expect-equal (abs (- a b)) (int<- (bit-difference (hex<- a) b)))
@@ -59,7 +59,7 @@
   (expect-signals division-by-zero (bit/ 7 0)))
 
 (deftest shifts-match-ash (:suite arithmetic :trials 300
-                           :claim "LSHIFT and RSHIFT are ASH, by any count, on every kind of input")
+                           :claim "LSHIFT and RSHIFT are ASH, by 0 to 70 bits, on integers, bit-vectors and hex strings")
   (with-factors ((n (sized-naturals)) (count (integers 0 70)))
     (expect-equal (ash n count) (int<- (lshift n count)))
     (expect-equal (ash n (- count)) (int<- (rshift n count)))
