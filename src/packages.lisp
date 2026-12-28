@@ -8,6 +8,9 @@
 (defpackage #:bit-smasher
   (:nicknames #:bitsmash)
   (:use :cl)
+  (:documentation "Conversions between bit-vectors, octet-vectors, hexadecimal
+strings and non-negative integers, arithmetic on any mix of the four, and
+measures of the bits and bytes that a value needs.")
   (:export #:hex<- #:hex->bits #:hex->octets #:hex->int
            #:octets<- #:octets->hex #:octets->bits #:octets->int
            #:int<- #:int->hex #:int->octets #:int->bits

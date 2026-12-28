@@ -49,7 +49,8 @@ so that small numbers are drawn about as often as large ones."
   (make-array (length string) :element-type 'character :initial-contents string
                               :adjustable t :fill-pointer t))
 
-(defparameter +hex-digits+ "0123456789abcdefABCDEF")
+(defparameter +hex-digits+ "0123456789abcdefABCDEF"
+  "Every character that is a hexadecimal digit, in both cases.")
 
 (defparameter +not-hex-digits+
   (concatenate 'string "ghijklmnopqrstuvwxyzGHIJKLMNOPQRSTUVWXYZ !\"#$%&'()*+,-./:;<=>?@[\\]^_`{|}~"

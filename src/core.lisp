@@ -21,9 +21,12 @@
                     #*1100
                     #*1101
                     #*1110
-                    #*1111))
+                    #*1111)
+  "The 4-bit vector for each hexadecimal digit, indexed by the digit's value.
+Its elements are literal and shared, so nothing may modify them.")
 
 (deftype hex-char ()
+  "A character that is a hexadecimal digit, in either case."
   `(member #\0 #\1 #\2 #\3 #\4 #\5 #\6 #\7 #\8 #\9
            #\a #\b #\c #\d #\e #\f
            #\A #\B #\C #\D #\E #\F))
