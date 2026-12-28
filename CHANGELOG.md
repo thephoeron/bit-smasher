@@ -9,7 +9,13 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ### Added
 - A user manual in `docs/`: a front page, a usage guide and an API reference
   with an entry and a tested example for each exported name. The README links
-  to it, and the site uses the Minimal theme. No code has changed.
+  to it, and the site uses the Minimal theme.
+
+### Fixed
+- `hex<-` returned any string as it was, so `(hex<- "xyz")` gave `"xyz"`. A
+  string with a character that is not a hexadecimal digit now signals a
+  `type-error`, as the README says and as every other conversion does. Good
+  strings still come back as they are, not copied.
 
 ## [1.1.1] - 2026-12-23
 

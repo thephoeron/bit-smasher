@@ -70,8 +70,8 @@ two digits, read as if it had a leading `0` when their number is odd.
 
 Returns VALUE as a hexadecimal string. An integer or an octet-vector gives two
 lower-case digits for each octet, and 0 gives `"00"`. A bit-vector gives
-upper-case digits with no leading zeros, or `"0"`. A string is returned
-without checking its characters.
+upper-case digits with no leading zeros, or `"0"`. A string is returned as it
+is, once its characters are checked.
 
 ```lisp
 (hex<- 10)

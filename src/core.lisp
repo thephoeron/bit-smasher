@@ -61,3 +61,11 @@ not a copy: callers must not modify it."
   "Return a fresh bit vector for the hexadecimal digit CHAR."
   (declare (optimize (speed 2)))
   (copy-seq (hex-to-bit-lookup/unsafe char)))
+
+(defun %check-hex-string (string)
+  "Return STRING itself, or signal a TYPE-ERROR when it holds a character
+that is not a hexadecimal digit."
+  (declare (type string string))
+  (loop for char across string
+        do (hexchar->int char))
+  string)

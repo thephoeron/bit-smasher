@@ -18,9 +18,21 @@
       (expect-signals type-error (hex->bits hex))
       (expect-signals type-error (hex->octets hex))
       (expect-signals type-error (hex->int hex))
+      (expect-signals type-error (hex<- hex))
       (expect-signals type-error (bits<- hex))
       (expect-signals type-error (octets<- hex))
       (expect-signals type-error (int<- hex)))))
+
+(deftest hex-strings-returned-as-they-are (:suite hardening :trials 200
+                                          :claim "HEX<- returns a hex string itself, simple or not, once it has checked its digits")
+  ;; Until 2.0.0 HEX<- returned any string, "xyz" included, without looking at it.
+  (with-factors ((hex (string-of :alphabet +hex-digits+ :max-length 12)))
+    (let ((adjustable (adjustable-string hex)))
+      (expect (eq hex (hex<- hex)))
+      (expect (eq adjustable (hex<- adjustable)))))
+  (expect-signals type-error (hex<- "xyz"))
+  (expect-signals type-error (hex<- "0xFF"))
+  (expect-signals type-error (hex<- (adjustable-string "f f"))))
 
 (deftest odd-length-hex (:suite hardening :claim "A hex string of odd length reads as if it had a leading 0")
   ;; 1.0.4 signalled an index error for HEX->OCTETS, HEX->INT and INT<- of these.

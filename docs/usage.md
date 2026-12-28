@@ -346,17 +346,6 @@ leading zeros first:
 - **Non-negative integers only.** Floats, fractions and complex numbers signal
   a `type-error`. Negative integers aren't rejected, but what they convert to
   isn't specified, so check for them first.
-- **`hex<-` doesn't check a string.** It returns any string as it is, so it
-  can't be used to test whether one is hexadecimal. The other conversions do
-  signal an error:
-
-  ```lisp
-  (hex<- "xyz")
-  ;; => "xyz"
-  (int<- "xyz")
-  ;; signals type-error
-  ```
-
 - **A result can be the argument itself.** Copy it with `copy-seq` before
   changing it in place, because a general function returns an argument that is
   already in its representation:

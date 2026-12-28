@@ -79,7 +79,9 @@
 
 (defun hex<- (data)
   "Return the hexadecimal string for DATA: a non-negative integer, bit-vector,
-octet-vector or hexadecimal string (returned as it is)."
+octet-vector or hexadecimal string (returned as it is, once checked).
+Signal a TYPE-ERROR for a string with a character that is not a hexadecimal
+digit."
   (etypecase data
     ((integer 0 0) "00")
     (integer    (int->hex data))
@@ -88,7 +90,7 @@ octet-vector or hexadecimal string (returned as it is)."
          (simple-array (unsigned-byte 8) (*)))
      (octets->hex data))
     (string
-     data)))
+     (%check-hex-string data))))
 
 (defun octets<- (data)
   "Return the octet-vector for DATA: a non-negative integer, bit-vector,
