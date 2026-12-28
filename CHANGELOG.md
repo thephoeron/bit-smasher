@@ -6,6 +6,11 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+- A user manual in `docs/`: a front page, a usage guide and an API reference
+  with an entry and a tested example for each exported name. The README links
+  to it, and the site uses the Minimal theme. No code has changed.
+
 ## [1.1.1] - 2026-12-23
 
 ### Fixed

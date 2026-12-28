@@ -8,7 +8,12 @@ Common Lisp library for handling bit vectors, bit vector arithmetic, and type co
 
 Available in Quicklisp since its July 2014 release.
 
-Documentation available at: https://thephoeron.github.io/bit-smasher/
+The [BIT-SMASHER User Manual](https://thephoeron.github.io/bit-smasher/) has a
+[usage guide](https://thephoeron.github.io/bit-smasher/usage.html) and an
+[API reference](https://thephoeron.github.io/bit-smasher/api-reference.html)
+with an entry and a tested example for each of the 34 exported names. Its
+sources are in [`docs/`](docs/index.md). It was written by Claude (Anthropic),
+orchestrated by "the Phoeron" Colin J.E. Lupton, who maintains BIT-SMASHER.
 
 ### Installing
 
