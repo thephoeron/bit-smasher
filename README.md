@@ -44,7 +44,7 @@ run in a package that uses it:
 
 ### Supported Platforms
 
-Version 2.0.0 passes all 35 of its tests in continuous integration
+Version 2.0.0 passes all 45 of its tests in continuous integration
 (GitHub Actions, Ubuntu 24.04, x86-64, checked on 2026-12-28) on:
 
 - SBCL 2.6.11 (binary release from sbcl.org)
