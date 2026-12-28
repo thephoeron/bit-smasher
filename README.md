@@ -82,15 +82,18 @@ please refer to:
 * Successful Lisp: [Chapter 18](http://psg.com/~dlamkins/sl/chapter18.html)
 
 BIT-SMASHER only handles the set of non-negative integers.  As such, arithmetic
-on bit-vectors may not always produce the results you expect&mdash;return values
-of all arithmetic functions are given as the bit-vector of the absolute ceiling
-value. Converting a float, fraction or complex number signals a `type-error`.
-Negative integers are not supported: they are not rejected, but what they
-convert to is not specified (today, the low octets of their two's complement).
+on bit-vectors may not always produce the results you expect&mdash;a difference
+is given as its absolute value, without its sign. Quotients are whole numbers:
+`bit/` and `bit-floor` round down, and `bit-ceiling` rounds up. Converting a
+float, fraction or complex number signals a `type-error`. Negative integers are
+not supported, except by `twos-complement-p`: they are not rejected, but what
+they convert to is not specified (today, the low octets of their two's
+complement).
 
-Hexadecimal strings may be of any length and either case. A string of odd
-length reads as if it had a leading `0`, and any character that is not a
-hexadecimal digit signals a `type-error`.
+Hexadecimal strings may be of any length and either case, and any character
+that is not a hexadecimal digit signals a `type-error`. A string of odd length
+converts to octets and integers as if it had a leading `0`. To a bit-vector, it
+gives exactly four bits for each digit, without that `0`.
 
 ### Examples
 
@@ -110,21 +113,26 @@ octet-vectors, hexadecimal strings, and non-negative integers.
 ; etc., etc...
 ```
 
-Bit-vectors are returned zero-padded to the next full byte.
+Bit-vectors made from integers, and the results of arithmetic, are zero-padded
+to the next full byte. Those made from hexadecimal strings have four bits for
+each digit.
 
 ```lisp
 (bits<- 255) => #*11111111
 (bits<- 256) => #*0000000100000000
+(bits<- "F") => #*1111
 ```
 
 Arithmetic on bit-vectors can be achieved through the functions `bit-sum`,
 `bit-difference`, `bit-product`, `bit-quotient`, `bit-floor`, `bit-ceiling`,
 `lshift`, and `rshift`.  There are also the shorthand functions, `bit+`, `bit-`,
-`bit*`, `bit/`, `<<`, and `>>`.  As stated above, the bit-vector arithmetic
-functions return the absolute ceiling value of the operation.  So,
+`bit*`, `bit/`, `<<`, and `>>`.  As stated above, differences lose their
+sign, and `bit/` rounds down and returns the remainder as its second value.  So,
 
 ```lisp
 (bit- #*0000 #*0010) => #*00000010 ; +2, not -2
+(bit/ 7 4) => #*00000001, #*00000011
+(bit-ceiling 7 4) => #*00000010
 ```
 
 The measurement functions `wide-bit-length` and `min-bit-length` tell you the

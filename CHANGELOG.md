@@ -29,6 +29,11 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   string with a character that is not a hexadecimal digit now signals a
   `type-error`, as the README says and as every other conversion does. Good
   strings still come back as they are, not copied.
+- The README said that every bit-vector is padded to a full byte, that
+  hexadecimal strings of odd length always read as if they had a leading `0`,
+  and that all arithmetic rounds up. `hex->bits` and `bits<-` give four bits for
+  each digit of a string, and `bit/` and `bit-floor` round down. The code was as
+  intended, and has not changed.
 
 ## [1.1.1] - 2026-12-23
 
