@@ -1,14 +1,25 @@
 
 (in-package :bit-smasher)
 
-(setf (fdefinition 'bit+) (fdefinition 'bit-sum))
+(defun %make-alias (alias name)
+  "Make ALIAS another name for the function NAME, with the same docstring.
+The docstring is read first and set again for both names, because some Lisps
+keep it with the name, and ABCL 1.9.2 drops it when the function gets another."
+  (let ((docstring (documentation name 'function)))
+    (setf (fdefinition alias) (fdefinition name))
+    (when docstring
+      (setf (documentation name 'function) docstring
+            (documentation alias 'function) docstring))
+    alias))
 
-(setf (fdefinition 'bit-) (fdefinition 'bit-difference))
+(%make-alias 'bit+ 'bit-sum)
 
-(setf (fdefinition 'bit*) (fdefinition 'bit-product))
+(%make-alias 'bit- 'bit-difference)
 
-(setf (fdefinition 'bit/) (fdefinition 'bit-quotient))
+(%make-alias 'bit* 'bit-product)
 
-(setf (fdefinition '<<) (fdefinition 'lshift))
+(%make-alias 'bit/ 'bit-quotient)
 
-(setf (fdefinition '>>) (fdefinition 'rshift))
+(%make-alias '<< 'lshift)
+
+(%make-alias '>> 'rshift)
