@@ -1,3 +1,68 @@
-# BIT-SMASHER
+# BIT-SMASHER User Manual
 
-Common Lisp library for handling bit vectors, bit vector arithmetic, and type conversions.
+BIT-SMASHER is a Common Lisp library for bit-vectors. It converts between
+bit-vectors, octet-vectors, hexadecimal strings and non-negative integers,
+does arithmetic on any mix of the four, and measures how many bits or bytes
+a value needs.
+
+```lisp
+(bits<- "F0")
+;; => #*11110000
+(bit+ "F0" 15)
+;; => #*11111111
+(byte-length 65536)
+;; => 3
+```
+
+| Page | Covers |
+|---|---|
+| [Usage Guide](usage.md) | The four representations, converting between them, widths and leading zeros, arithmetic, measuring, working with Common Lisp's own bit operators, and the limits |
+| [API Reference](api-reference.md) | An entry for each of the 34 exported names, with a tested example; an alias shares its function's entry |
+
+## Installing
+
+BIT-SMASHER is in [Quicklisp](https://www.quicklisp.org/beta/):
+
+```lisp
+(ql:quickload "bit-smasher")
+```
+
+This manual describes version 1.1.1, which is the version in Quicklisp's
+dist of 2026-12-26. The [README](https://github.com/thephoeron/bit-smasher#installing)
+says how to get later changes from Ultralisp or from a clone, and which
+Lisps the library is tested on.
+
+The package is `bit-smasher`, with the nickname `bitsmash`. The examples run
+in a package that uses it:
+
+```lisp
+(defpackage #:my-bits
+  (:use #:cl #:bit-smasher))
+(in-package #:my-bits)
+```
+
+Conventions used on every page:
+
+- `;; =>` gives the values of the form above it, separated by commas, and
+  `;; signals` gives the type of the condition the form above it signals.
+- Each page's examples run in order in a fresh image, in the package
+  `my-bits` above, and give what is shown on SBCL 2.6.11.
+- An *octet* is an 8-bit byte, and an *octet-vector* is a vector whose
+  element type is `(unsigned-byte 8)`.
+
+## Authors
+
+BIT-SMASHER is written and maintained by
+["the Phoeron" Colin J.E. Lupton](https://github.com/thephoeron), with
+[contributions from others](https://github.com/thephoeron/bit-smasher/graphs/contributors).
+Its hexadecimal and octet routines are adapted from
+[Ironclad](https://github.com/sharplispers/ironclad), by Nathan Froyd.
+
+This manual was written by Claude (Anthropic), orchestrated by
+"the Phoeron" Colin J.E. Lupton.
+
+---
+
+Copyright &copy; 2014&ndash;2026, "the Phoeron" Colin J.E. Lupton and the Contributors. Released under the MIT License; see [`LICENSE`](https://github.com/thephoeron/bit-smasher/blob/master/LICENSE).
+
+Back to [//thephoeron.github.io/](https://thephoeron.github.io/)
