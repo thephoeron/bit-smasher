@@ -46,6 +46,10 @@ else that worked as documented has changed.
   and `byte-length` that it gives the bytes a value requires, though it counts
   leading zeros. The conversions' docstrings now also give the case, padding and
   secondary values of what they return.
+- On ABCL, the six short names, such as `bit+`, had no docstring, and making them
+  dropped the docstring of the function they name. Both names now have it.
+- Continuous integration retries a download when the server resets the
+  connection, as abcl.org often did.
 
 ## [1.1.1] - 2026-12-23
 
