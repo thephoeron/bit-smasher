@@ -71,3 +71,28 @@
   (let ((bv (make-array 4 :element-type 'bit :initial-contents '(1 0 1 1) :adjustable t)))
     (expect-equal 11 (int<- bv))
     (expect-equal (octets 11) (octets<- bv) :test #'equalp)))
+
+(deftest bad-octal-digits-rejected
+    (:suite hardening :trials 200
+     :claim "An octal string with a character that is not 0 to 7 signals TYPE-ERROR, wherever it stands")
+  (with-factors ((prefix (string-of :alphabet +octal-digits+ :max-length 6))
+                 (bad (string-of :alphabet +not-octal-digits+ :min-length 1 :max-length 1))
+                 (suffix (string-of :alphabet +octal-digits+ :max-length 6)))
+    (let ((octal (concatenate 'string prefix bad suffix)))
+      (expect-signals type-error (octal->int octal))
+      (expect-signals type-error (octal->bits octal))
+      (expect-signals type-error (octal->octets octal))
+      (expect-signals type-error (octal->hex octal)))))
+
+(deftest octal-refuses-what-parse-integer-takes
+    (:suite hardening :claim "Spaces, signs and #o are not octal digits, and OCTAL<- refuses what the other general functions do")
+  (dolist (octal '(" 17" "17 " "+17" "-17" "#o17"))
+    (expect-signals type-error (octal->int octal)))
+  (dolist (data (list 1.5 1/2 nil #(0) "xyz"))
+    (expect-signals type-error (octal<- data))))
+
+(deftest non-simple-octal (:suite hardening :claim "Adjustable octal strings, and other adjustable data, convert like simple ones")
+  (expect-equal 255 (octal->int (adjustable-string "0377")))
+  (expect-equal #*000011111111 (octal->bits (adjustable-string "0377")))
+  (expect-equal "402" (octal<- (adjustable-octets 1 2)))
+  (expect-equal "377" (hex->octal (adjustable-string "0ff"))))

@@ -72,3 +72,15 @@ that is not a hexadecimal digit."
   (loop for char across string
         do (hexchar->int char))
   string)
+
+(deftype octal-char ()
+  "A character that is an octal digit."
+  '(member #\0 #\1 #\2 #\3 #\4 #\5 #\6 #\7))
+
+(declaim (ftype (function (t) (integer 0 7)) %octalchar->int))
+(defun %octalchar->int (char)
+  "Return the value, 0 to 7, of the octal digit CHAR.
+Signal a TYPE-ERROR when CHAR is not one of 0-7, whatever the caller's SAFETY."
+  (if (and (characterp char) (char<= #\0 char #\7))
+      (- (char-code char) #.(char-code #\0))
+      (error 'type-error :datum char :expected-type 'octal-char)))

@@ -158,3 +158,68 @@ gives eight bits for each octet, and a string four bits for each digit."
     (string
      (hex->bits data))))
 
+;;;; octal strings
+
+(defun octal->int (octal)
+  "Return the integer value for octal string OCTAL, 0 when it is empty.  Signal a
+TYPE-ERROR for a character that is not an octal digit, spaces and signs included."
+  (declare (type string octal))
+  (let ((value 0))
+    (loop for char across octal
+          do (setf value (logior (ash value 3) (%octalchar->int char))))
+    value))
+
+(defun octal->bits (octal)
+  "Return the bit-vector for octal string OCTAL, three bits per digit, leading
+zeros included, so its length is not always a multiple of 8.  Signal a
+TYPE-ERROR for a character that is not an octal digit."
+  (declare (type string octal))
+  (let ((result (make-array (* 3 (length octal)) :element-type 'bit)))
+    (loop for char across octal
+          for start from 0 by 3
+          for digit = (%octalchar->int char)
+          do (loop for position from 2 downto 0
+                   for index from start
+                   do (setf (aref result index) (ldb (byte 1 position) digit))))
+    result))
+
+(defun octal->octets (octal)
+  "Return the octet-vector for the value of octal string OCTAL: as few octets as
+hold it, without leading zeros, and none for 0.  Signal a TYPE-ERROR for a
+character that is not an octal digit."
+  (int->octets (octal->int octal)))
+
+(defun octal->hex (octal)
+  "Return the hexadecimal string for the value of octal string OCTAL: two
+lowercase digits for each of the octets that hold it, and \"00\" for 0.  Signal a
+TYPE-ERROR for a character that is not an octal digit."
+  (hex<- (octal->int octal)))
+
+(defun int->octal (n)
+  "Return the octal string for non-negative integer N: its digits with no leading
+zeros, or \"0\"."
+  (declare (type integer n))
+  (format nil "~O" n))
+
+(defun bits->octal (data)
+  "Return the octal string for the value of bit-vector DATA: its digits with no
+leading zeros, or \"0\"."
+  (int->octal (bits->int data)))
+
+(defun octets->octal (octets)
+  "Return the octal string for the value of octet-vector OCTETS: its digits with
+no leading zeros, or \"0\"."
+  (int->octal (octets->int octets)))
+
+(defun hex->octal (x)
+  "Return the octal string for the value of hexadecimal string X: its digits with
+no leading zeros, or \"0\".  Signal a TYPE-ERROR for a character that is not a
+hexadecimal digit."
+  (int->octal (hex->int x)))
+
+(defun octal<- (data)
+  "Return the octal string for DATA: a non-negative integer, bit-vector,
+octet-vector or hexadecimal string.  Its digits have no leading zeros, and 0
+gives \"0\".  A string is always read as hexadecimal, as in the other general
+functions: an octal string is converted with OCTAL->INT and its relatives."
+  (int->octal (int<- data)))

@@ -52,7 +52,14 @@ so that small numbers are drawn about as often as large ones."
 (defparameter +hex-digits+ "0123456789abcdefABCDEF"
   "Every character that is a hexadecimal digit, in both cases.")
 
+(defparameter +octal-digits+ "01234567"
+  "Every character that is an octal digit.")
+
 (defparameter +not-hex-digits+
   (concatenate 'string "ghijklmnopqrstuvwxyzGHIJKLMNOPQRSTUVWXYZ !\"#$%&'()*+,-./:;<=>?@[\\]^_`{|}~"
                (string (code-char 955)) (string (code-char 8364)))
   "Printable characters that are not hexadecimal digits, two of them outside ASCII.")
+
+(defparameter +not-octal-digits+
+  (concatenate 'string "89abcdefABCDEF" +not-hex-digits+)
+  "Printable characters that are not octal digits, hexadecimal ones included.")
