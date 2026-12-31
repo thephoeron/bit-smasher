@@ -79,7 +79,7 @@ please refer to:
     * [accessor BIT, SBIT](http://www.lispworks.com/documentation/lw50/CLHS/Body/f_bt_sb.htm)
     * [function BIT-AND, etc...](http://www.lispworks.com/documentation/lw50/CLHS/Body/f_bt_and.htm)
     * [function BIT-VECTOR-P](http://www.lispworks.com/documentation/lw50/CLHS/Body/f_bt_vec.htm)
-* Learn Lisp The Hard Way: [Chapter 2.10, Binary Streams, Octet-Vectors, and Bit-Vectors](https://github.com/thephoeron/LLTHW/blob/master/book/2-10-0-binary-octets-bits.md)
+* Learn Lisp The Hard Way: [Chapter 1.25, Binary Streams, Octet-Vectors, and Bit-Vectors](https://github.com/thephoeron/LLTHW/blob/master/book/1-25-00-binary-octets-bits.md)
 * BIT-SMASHER User Manual: [With Common Lisp's Bit Operators](https://thephoeron.github.io/bit-smasher/usage.html#with-common-lisps-bit-operators)
 
 BIT-SMASHER only handles the set of non-negative integers.  As such, arithmetic
